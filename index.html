@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>synth playground – test page</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; background: #111; color: #eee; }
+  h1 { font-weight: 600; }
+  code { background: #222; padding: 0.1em 0.3em; border-radius: 3px; }
+  button { font: inherit; padding: 0.4em 1em; border-radius: 4px; border: 1px solid #555; background: #222; color: #eee; cursor: pointer; }
+  ul { padding-left: 1.2rem; }
+  #log { font-family: ui-monospace, monospace; font-size: 0.9em; background: #1a1a1a; padding: 0.5rem; min-height: 4rem; white-space: pre-wrap; }
+  .ok { color: #7d7; } .err { color: #f77; }
+</style>
+</head>
+<body>
+<h1>synth playground</h1>
+<p>Test page. If you can read this, GitHub Pages is serving the <code>gh-pages</code> branch.</p>
+<p>Secure context (needed for WebMIDI): <span id="secure"></span></p>
+
+<h2>WebMIDI check</h2>
+<p><button id="midi">Request MIDI access</button></p>
+<p id="status"></p>
+<h3>Inputs</h3>
+<ul id="inputs"></ul>
+<h3>Recent messages</h3>
+<div id="log"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+$('secure').textContent = window.isSecureContext ? 'yes' : 'no (use https)';
+$('secure').className = window.isSecureContext ? 'ok' : 'err';
+
+const lines = [];
+function log(s) {
+  lines.unshift(s);
+  lines.length = Math.min(lines.length, 12);
+  $('log').textContent = lines.join('\n');
+}
+const hex = (data) => Array.from(data, (b) => b.toString(16).padStart(2, '0')).join(' ');
+
+function listInputs(access) {
+  const ul = $('inputs');
+  ul.innerHTML = '';
+  if (access.inputs.size === 0) ul.innerHTML = '<li>none found</li>';
+  for (const input of access.inputs.values()) {
+    const li = document.createElement('li');
+    li.textContent = `${input.name} (${input.manufacturer || 'unknown maker'}) – ${input.state}`;
+    ul.appendChild(li);
+    input.onmidimessage = (e) => log(`${input.name}: ${hex(e.data)}`);
+  }
+}
+
+$('midi').onclick = async () => {
+  if (!navigator.requestMIDIAccess) {
+    $('status').textContent = 'This browser has no WebMIDI (try Chrome, Edge or Firefox).';
+    $('status').className = 'err';
+    return;
+  }
+  try {
+    const access = await navigator.requestMIDIAccess();
+    $('status').textContent = 'MIDI access granted. Play a note to see messages.';
+    $('status').className = 'ok';
+    listInputs(access);
+    access.onstatechange = () => listInputs(access);
+  } catch (err) {
+    $('status').textContent = 'MIDI access refused: ' + err.message;
+    $('status').className = 'err';
+  }
+};
+</script>
+</body>
+</html>
