@@ -27,7 +27,9 @@ const ENCODERS = [
   { name: 'KNOB 1', id: VE.K1 }, { name: 'KNOB 2', id: VE.K2 }, { name: 'KNOB 3', id: VE.K3 }, { name: 'KNOB 4', id: VE.K4 },
   { name: 'SELECT', id: VE.A }, { name: 'ALGORITHM', id: VE.B }, { name: 'PRESETS', id: VE.DATA },
 ];
-const TARGETS = [...BUTTONS.map((b) => b.name), ...ENCODERS.map((e) => e.name), 'VOLUME'];
+// in the order of the panel: left knobs and OCT, the four knobs, the two button rows, then the VIBE-only keys
+const TARGETS = ['VOLUME', 'SELECT', 'PRESETS', 'ALGORITHM', 'OCT −', 'OCT +', 'KNOB 1', 'KNOB 2', 'KNOB 3', 'KNOB 4',
+  'FX', 'SEL', 'ENV', 'LFO', 'EDIT', 'GLO', 'HOME', 'SAVE', 'ARP', 'SEQ', 'PLAY', 'REC', 'STOP', 'F4', 'F5', 'F6'];
 
 // ---------------------------------------------------------------- keys
 // FM-1: 27 keys, F3 (MIDI 53) .. G5. VIBE: 25 keys from C (id 0) and 16 pads; the adapter presses FM-1 keys by
@@ -49,11 +51,13 @@ const DEFAULT = {
     'KNOB 1': { k: 'cc', ch: -1, n: 20 }, 'KNOB 2': { k: 'cc', ch: -1, n: 21 }, 'KNOB 3': { k: 'cc', ch: -1, n: 22 },
     'KNOB 4': { k: 'cc', ch: -1, n: 23 }, SELECT: { k: 'cc', ch: -1, n: 24 }, ALGORITHM: { k: 'cc', ch: -1, n: 25 },
     PRESETS: { k: 'cc', ch: -1, n: 26 }, VOLUME: { k: 'cc', ch: -1, n: 27 },
-    FX: { k: 'cc', ch: -1, n: 48 }, SEL: { k: 'cc', ch: -1, n: 49 }, ENV: { k: 'cc', ch: -1, n: 50 }, LFO: { k: 'cc', ch: -1, n: 51 },
-    ARP: { k: 'cc', ch: -1, n: 52 }, EDIT: { k: 'cc', ch: -1, n: 53 }, SEQ: { k: 'cc', ch: -1, n: 54 }, GLO: { k: 'cc', ch: -1, n: 55 },
-    SAVE: { k: 'cc', ch: -1, n: 64 }, HOME: { k: 'cc', ch: -1, n: 65 }, 'OCT −': { k: 'cc', ch: -1, n: 66 }, 'OCT +': { k: 'cc', ch: -1, n: 67 },
-    F4: { k: 'cc', ch: -1, n: 68 }, F5: { k: 'cc', ch: -1, n: 69 }, F6: { k: 'cc', ch: -1, n: 70 }, STOP: { k: 'cc', ch: -1, n: 71 },
-    PLAY: { k: 'cc', ch: -1, n: 80 }, REC: { k: 'cc', ch: -1, n: 81 },
+    'OCT −': { k: 'cc', ch: -1, n: 48 }, 'OCT +': { k: 'cc', ch: -1, n: 49 },
+    FX: { k: 'cc', ch: -1, n: 50 }, SEL: { k: 'cc', ch: -1, n: 51 }, ENV: { k: 'cc', ch: -1, n: 52 },
+    LFO: { k: 'cc', ch: -1, n: 53 }, EDIT: { k: 'cc', ch: -1, n: 54 }, GLO: { k: 'cc', ch: -1, n: 55 },
+    STOP: { k: 'cc', ch: -1, n: 64 }, F4: { k: 'cc', ch: -1, n: 65 },
+    HOME: { k: 'cc', ch: -1, n: 66 }, SAVE: { k: 'cc', ch: -1, n: 67 }, ARP: { k: 'cc', ch: -1, n: 68 },
+    SEQ: { k: 'cc', ch: -1, n: 69 }, PLAY: { k: 'cc', ch: -1, n: 70 }, REC: { k: 'cc', ch: -1, n: 71 },
+    F5: { k: 'cc', ch: -1, n: 80 }, F6: { k: 'cc', ch: -1, n: 81 },
   },
 };
 const SKEY = 'fm1.settings';
@@ -345,7 +349,7 @@ function drawMap() {
     if (learning === t) tr.className = 'learning';
     const b = BUTTONS.find((x) => x.name === t);
     const cap = b && b.soft !== undefined && labels[b.soft] ? ` (${labels[b.soft]})` : '';
-    tr.innerHTML = `<td>${t}${cap}</td><td class="src">${learning === t ? 'press or turn something …' : srcText(S.map[t])}</td><td></td>`;
+    tr.innerHTML = `<td>${t === 'VOLUME' ? 'MASTER (volume)' : t}${cap}</td><td class="src">${learning === t ? 'press or turn something …' : srcText(S.map[t])}</td><td></td>`;
     const learn = document.createElement('button'), clear = document.createElement('button');
     learn.textContent = learning === t ? 'Cancel' : 'Learn';
     learn.onclick = () => { learning = learning === t ? null : t; drawMap(); };
