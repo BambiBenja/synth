@@ -349,4 +349,13 @@ $('reset').onclick = () => { S = structuredClone(DEFAULT); save(); drawSettings(
 
 drawButtons(); drawEncoders(); drawKeys(); drawSettings(); drawMap();
 window.fm1 = { onMidi, settings: () => S }; // (for testing from the console)
-if (!self.crossOriginIsolated) status('Preparing the page (one reload) …');
+if (!self.crossOriginIsolated) {
+  status('Preparing the page (one reload) …');
+  // the helper reloads once at once; on a slow first visit its service worker is not active yet by then: reload again
+  // when it is (at most twice)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(() => {
+    const n = +sessionStorage.getItem('fm1.reloads') || 0;
+    if (n < 2) { sessionStorage.setItem('fm1.reloads', n + 1); location.reload(); }
+    else status('This page could not be made cross-origin isolated (needed for the firmwares). Try reloading it.', true);
+  });
+} else sessionStorage.removeItem('fm1.reloads');
