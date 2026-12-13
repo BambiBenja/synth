@@ -102,7 +102,10 @@ async function storePut(fw, name, data) {
 
 // ---------------------------------------------------------------- audio
 let ctx = null, gain = null, node = null, current = null, labels = [];
-const library = await (await fetch('fw/index.json')).json();
+// the firmwares live in their own repository's Pages site (BambiBenja/fm1-firmwares, published by fm1/deploy-firmwares.sh),
+// so that deploying this site stays quick; ?fw-base=<url> points elsewhere (e.g. fw/ for a local build with FM1_LOCAL=1)
+const FW = new URLSearchParams(location.search).get('fw-base') || 'https://bambibenja.github.io/fm1-firmwares/fw/';
+const library = await (await fetch(FW + 'index.json')).json();
 const params = new URLSearchParams(location.search);
 for (const f of library) $('fw').add(new Option(`${f.name} – ${f.author}`, f.id));
 $('fw').value = library.some((f) => f.id === params.get('fw')) ? params.get('fw')
@@ -127,7 +130,7 @@ async function start() {
   await ctx.resume();
   if (node) { node.disconnect(); node.port.onmessage = null; node = null; }
   status(`Loading ${fw.name} …`);
-  const [module, store] = await Promise.all([WebAssembly.compileStreaming(fetch(`fw/${id}/firmware.wasm`)), storeLoad(id)]);
+  const [module, store] = await Promise.all([WebAssembly.compileStreaming(fetch(`${FW}${id}/firmware.wasm`)), storeLoad(id)]);
   current = fw; labels = [];
   keyEls.forEach((el, k) => el.classList.toggle('off', !dinghy() && !FM1_KEY_EVENT[k]));
   const n = new AudioWorkletNode(ctx, 'fm1', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { module, store } });
@@ -137,7 +140,7 @@ async function start() {
   $('start').textContent = 'Restart';
   $('credit').innerHTML = '';
   $('credit').append(`${fw.name} ${fw.version} by ${fw.author} · ${fw.licence} · `,
-    link(fw.source, 'source'), ' · ', link(`fw/${id}/LICENSE`, 'licence'), ' · ', link(`fw/${id}/SOURCE.tar.gz`, 'complete source of this build'));
+    link(fw.source, 'source'), ' · ', link(`${FW}${id}/LICENSE`, 'licence'), ' · ', link(`${FW}${id}/SOURCE.tar.gz`, 'complete source of this build'));
 }
 function link(href, text) { const a = document.createElement('a'); a.href = href; a.textContent = text; return a; }
 
@@ -230,7 +233,7 @@ document.addEventListener('keydown', (e) => {
 $('pickname').textContent = library.find((f) => f.id === fwId()).name;
 async function loadHelp() {   // the firmware's own README, from its source
   const f = library.find((x) => x.id === fwId());
-  const r = await fetch(`fw/${f.id}/help.md`).catch(() => null);
+  const r = await fetch(`${FW}${f.id}/help.md`).catch(() => null);
   const base = f.source && f.commit ? `${f.source.replace(/\/$/, '')}/blob/${f.commit}/` : '';
   $('help').innerHTML = r && r.ok ? renderMarkdown(await r.text(), base) : '<p class="dim">No README came with this firmware.</p>';
 }
