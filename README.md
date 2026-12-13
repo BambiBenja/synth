@@ -42,3 +42,8 @@ loads `<name>.wasm`; `build.sh` picks it up automatically. Add a link to `site/i
   is cyclic. Extra octave families at the pure fifth, major third and natural seventh, vowel formants,
   loudness compensation, ADSR, frequency-dependent damping and continuous "spin" (Risset glissando).
   Controls are on the page and on MIDI CCs (shown next to each control).
+- **subtractive**: classic subtractive synth for learning how it works. Band-limited saw, pulse (variable width),
+  sub-octave square and noise, with detune and drive, into a resonant state-variable filter (low/band/high-pass,
+  12 or 24 dB/oct) moved by its own ADSR, key tracking, velocity and aftertouch, then an amplitude ADSR. The page
+  is laid out as the signal path, with animated pictures: the raw waveform, the harmonics before and after the
+  filter under the live filter curve, both envelopes with a dot following the last note, and a live oscilloscope.
