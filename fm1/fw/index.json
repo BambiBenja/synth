@@ -10,7 +10,8 @@
   "added": "2026-12-09",
   "description": "An experimental noise synth inspired by the APTBS x Death By Audio Synthesizer: cross-modulating oscillators, six noise types, eight textures (amp feedback, howl, hum, bad cable, radio static, scrape",
   "kind": "synth",
-  "installs": 126
+  "installs": 126,
+  "family": "felucca"
  },
  {
   "id": "aether",
@@ -23,7 +24,8 @@
   "added": "2026-11-18",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "aisling",
@@ -36,7 +38,8 @@
   "added": "",
   "description": "A generative Irish ambient instrument: harps in a jig's threes and a flute over a drone, with surf, wind and rain. Sixteen pieces play themselves for ever, eight of them a sound pack you can swap for your own; play along on the keys. The FM-1 firmware's engine, native. A fork of NACHTFAHRT (FartyPants), DUB-1 and AMB-1 (Charles Vestal)",
   "kind": "synth",
-  "installs": 710
+  "installs": 710,
+  "family": "felucca"
  },
  {
   "id": "fx1-aisling",
@@ -49,7 +52,8 @@
   "added": "2026-11-18",
   "description": "Guitar effects from an FM-1. A guitar, or any sound a computer plays, goes in over USB and comes out of its socket through AISLING's live effects: reverb, shimmer, echo, phaser, drive, crush and more",
   "kind": "other",
-  "installs": 8
+  "installs": 8,
+  "family": "felucca"
  },
  {
   "id": "alter",
@@ -62,7 +66,8 @@
   "added": "2026-11-28",
   "description": "ALTER turns the FM-1 into a live euclidean groove machine for industrial techno: 3 rhythm circles, 8 percussive engines (now with WAVE wavetables), dice and CHAOS to redraw a scene, Turing loops, a mi",
   "kind": "groove",
-  "installs": 182
+  "installs": 182,
+  "family": "felucca"
  },
  {
   "id": "ambwave",
@@ -75,7 +80,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "analog-summer",
@@ -88,7 +94,8 @@
   "added": "2026-11-16",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "analogbeast",
@@ -101,7 +108,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "andromeda",
@@ -114,7 +122,8 @@
   "added": "2026-11-18",
   "description": "An ambient instrument: 13 moods write a whole piece in key, the MUSE keeps it growing, a three-head Space Tape echo you watch turning, IN 1/2 through tape and hall",
   "kind": "groove",
-  "installs": 252
+  "installs": 252,
+  "family": "felucca"
  },
  {
   "id": "araminta",
@@ -127,7 +136,8 @@
   "added": null,
   "description": "Synthesizer firmware for the M-VAVE FM-1. A Felucca 1.5.1 fork with free take, punch-ins, DRUM-X, 13 engines, and a chainable effects list.",
   "kind": "groove",
-  "installs": 13
+  "installs": 13,
+  "family": "felucca"
  },
  {
   "id": "arctic-scream",
@@ -140,7 +150,8 @@
   "added": null,
   "description": "Long dark screaming ambient from the frozen Arctic: your voice feeds a living feedback loop that grows into a howl \u2013 drones, long samples, six demos \u00b7 VIBE Box Challenge entry",
   "kind": "synth",
-  "installs": 644
+  "installs": 644,
+  "family": "dinghy"
  },
  {
   "id": "arcturus-s6",
@@ -153,7 +164,8 @@
   "added": null,
   "description": "An experimental, self-playing wavetable instrument for generative, evolving soundscapes. Four PPG-style oscillators, Serge-style function generators, sample-and-holds and logic, patched through mod an",
   "kind": "synth",
-  "installs": 213
+  "installs": 213,
+  "family": "dinghy"
  },
  {
   "id": "argo",
@@ -166,7 +178,8 @@
   "added": "2026-11-18",
   "description": "A Felucca expansion. 8 patterns/track, 128 steps/pattern, pattern chain, per-step patch switch, chord modes, generative arp, LEAD (Nord), SH-DRUM (SH-4d), SWARM, FM-TONE, and WAVETONE (@ Mini-Tone) sy",
   "kind": "groove",
-  "installs": 10
+  "installs": 10,
+  "family": "felucca"
  },
  {
   "id": "wav",
@@ -179,7 +192,8 @@
   "added": "2026-11-18",
   "description": "ARP WAV is a minimalist and instinctive SynthWave FirmWare. If you like Kavinsky and John Carpenter, you\u2019re in the right place. I disabled several keys of the Fm-1. Don\u2019t rack your brain over function",
   "kind": "synth",
-  "installs": 54
+  "installs": 54,
+  "family": "dinghy"
  },
  {
   "id": "artihive",
@@ -192,7 +206,8 @@
   "added": "2026-11-07",
   "description": "Eight-voice experimental drone and polyphonic FM synthesizer with four interacting pairs, Hyper LFO, stereo motion, dual modulated delay and STEP sequencing. Artistically inspired by SOMA LYRA-8. IMPO",
   "kind": "synth",
-  "installs": 259
+  "installs": 259,
+  "family": "dinghy"
  },
  {
   "id": "animatek",
@@ -205,7 +220,8 @@
   "added": "2026-12-02",
   "description": "A TB-303 style acid synth with its own pattern generator: press PLAY and a line plays. Generate, mutate and undo patterns up to 64 steps, edit steps in a piano roll, add drive, chorus, synced delay an",
   "kind": "synth",
-  "installs": 794
+  "installs": 794,
+  "family": "fm1base"
  },
  {
   "id": "setbfree",
@@ -218,7 +234,8 @@
   "added": "",
   "description": "A B3 tonewheel organ computed from setBfree's own data: 91 wheels, drawbars for three manuals, key click, vibrato and chorus, percussion, overdrive, reverb, a Leslie and an output equalizer. All 110 s",
   "kind": "synth",
-  "installs": 115
+  "installs": 115,
+  "family": "dinghy"
  },
  {
   "id": "bap-1",
@@ -231,7 +248,8 @@
   "added": "2026-12-12",
   "description": "A boom bap beat machine. It plays from power-on: a keys loop chopped like a phrase off a record, a bass line, a horn hook and sampled drums. Twenty pieces, step sequencers for the drums, the bass and",
   "kind": "groove",
-  "installs": 15
+  "installs": 15,
+  "family": "fm1base"
  },
  {
   "id": "bbl-jam-box",
@@ -244,7 +262,8 @@
   "added": "",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "beetle",
@@ -257,7 +276,8 @@
   "added": "2026-11-12",
   "description": "BEETLE transforms the FM-1 into a powerful 6-channel music workstation. Create beats, design sounds with retro-inspired synth engines, sequence entire songs, and perform with live effects. A complete",
   "kind": "tracker",
-  "installs": 39
+  "installs": 39,
+  "family": "felucca"
  },
  {
   "id": "birds",
@@ -270,7 +290,8 @@
   "added": "2026-12-07",
   "description": "27 of the world's most beautiful bird songs, one on each key, traced from real recordings and sung back as whistles at full, half or quarter speed. A picture of every bird, its names, where it lives",
   "kind": "other",
-  "installs": 33
+  "installs": 33,
+  "family": "fm1base"
  },
  {
   "id": "bigorna",
@@ -283,7 +304,8 @@
   "added": "",
   "description": "Rhythmic noise, power noise, industrial and IDM after the Elektron Digitone II: six tracks, four machines (4-OP, DRUM, WAVY, HIVE), parameter locks on a 16-step sequencer, a looper, send effects and U",
   "kind": "groove",
-  "installs": 333
+  "installs": 333,
+  "family": "felucca"
  },
  {
   "id": "osr-1",
@@ -296,7 +318,8 @@
   "added": null,
   "description": "Explore sound with your Blop: one-finger chords from 38 grids, chord rhythms, a bass with its own riffs and a few discreet drums with sidechain, while a little creature swims to your chords in an aqua",
   "kind": "chords",
-  "installs": 338
+  "installs": 338,
+  "family": "fm1base"
  },
  {
   "id": "blues",
@@ -309,7 +332,8 @@
   "added": "2026-11-18",
   "description": "Live 3-piece blues & funk backing band for the FM-1. Features 19 grooves, 25 lead voices with Easy Lead scale-lock, 5-level Band Heat escalation, style-matched intros/outros, Chocolate footswitch cont",
   "kind": "groove",
-  "installs": 113
+  "installs": 113,
+  "family": "dinghy"
  },
  {
   "id": "bocjuhn",
@@ -322,7 +346,8 @@
   "added": "",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "bunker-evolved",
@@ -335,7 +360,8 @@
   "added": null,
   "description": "Generative ambient: four editable layers from 64 sound recipes, 24 worlds, 24 motifs and 32 scales. GROW varies the phrases, seven EVOLVE processes change them over time. Felucca's sound pages stay. B",
   "kind": "synth",
-  "installs": 191
+  "installs": 191,
+  "family": "felucca"
  },
  {
   "id": "bytemania",
@@ -348,7 +374,8 @@
   "added": "",
   "description": "A bytebeat synth: play one-line formulas, tweak them with the knobs, and write your own, with a random button in the formula creator that is really fun. A beta, built on Dinghy.",
   "kind": "synth",
-  "installs": 75
+  "installs": 75,
+  "family": "dinghy"
  },
  {
   "id": "caravel",
@@ -361,7 +388,8 @@
   "added": "",
   "description": "Caravel 1.1 for the M-VAVE FM-1: six synthesis engines (ANALOG, PHYS, SEM, HADES, DRONE, ENSEMBLE) across four tracks. Shape and perform with BUILD/PLAY, HARMONY, MIDI CAPTURE loops, STASIS, RANDOM, J",
   "kind": "synth",
-  "installs": 239
+  "installs": 239,
+  "family": "felucca"
  },
  {
   "id": "carnac-os",
@@ -374,7 +402,8 @@
   "added": null,
   "description": "CARNAC OS is a dual-timbral wavetable synth inspired by neolithic monuments and forgotten rituals. Built for deep sound design and immediate control, with a MAQ 16/3-style sequencer and a J6-style cho",
   "kind": "synth",
-  "installs": 155
+  "installs": 155,
+  "family": "felucca"
  },
  {
   "id": "chipbox",
@@ -387,7 +416,8 @@
   "added": "",
   "description": "A ultra-refined Chiptune music editor, featuring over 35 classic chips such as NES, Gameboy, heck even the Sunsoft 5B! Pages with their own meter, tempo and glide, so waltzes and 7/8 grooves are easy.",
   "kind": "groove",
-  "installs": 498
+  "installs": 498,
+  "family": "dinghy"
  },
  {
   "id": "choralroot",
@@ -400,7 +430,8 @@
   "added": "",
   "description": "A Telepathic Orchid-style chord instrument: one hand plays roots, the other shapes chords; voicings, performance modes, bass and a looper.",
   "kind": "chords",
-  "installs": 2966
+  "installs": 2966,
+  "family": "felucca"
  },
  {
   "id": "chord_run",
@@ -413,7 +444,8 @@
   "added": "2026-12-06",
   "description": "One-finger chord player: a song's chords on the black keys, a scale-matched melody on the white keys (ASSIST lights the good notes). 17 songs, each with its own sounds and drums; thirteen drum styles",
   "kind": "chords",
-  "installs": 30
+  "installs": 30,
+  "family": "fm1base"
  },
  {
   "id": "clavioline",
@@ -426,7 +458,8 @@
   "added": "2026-11-14",
   "description": "Turns the FM-1 into the 1947 Clavioline, an early electronic analog synthesizer. Faithfully rebuilt from the original circuit diagrams with distinctive tone-shaping stops, vibrato, knee-lever expressi",
   "kind": "synth",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "clipper",
@@ -439,7 +472,8 @@
   "added": null,
   "description": "A deep synth grown out of SLOOP: 23 engines and 407 sounds, from HYBRID (three oscillators, two filters, a mod matrix) to six-operator FM, wavetables, wave sequencing, a Juno and physical models; arp, step sequencer, MPE and a web editor for every parameter.",
   "kind": "synth",
-  "installs": 3699
+  "installs": 3699,
+  "family": "felucca"
  },
  {
   "id": "conductor",
@@ -452,7 +486,8 @@
   "added": "2026-11-18",
   "description": "A pocket symphony orchestra groovebox with strings, woodwinds, brass and percussion. Compose in piano roll or musical notation, conduct individual sections with articulations, dynamics and expression",
   "kind": "groove",
-  "installs": 20
+  "installs": 20,
+  "family": "dinghy"
  },
  {
   "id": "coqui",
@@ -465,7 +500,8 @@
   "added": "2026-11-07",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "coralflower",
@@ -478,7 +514,8 @@
   "added": "2026-11-11",
   "description": "Chords after the Orchid, with controls made for the FM-1: one key plays a chord with a bass note. Also 27 scales, an arpeggiator, a sequencer with drums and a song mode, and a pixel flower that grows",
   "kind": "chords",
-  "installs": 4191
+  "installs": 4191,
+  "family": "felucca"
  },
  {
   "id": "cs-1",
@@ -491,7 +528,8 @@
   "added": null,
   "description": "A Yamaha CS-80 in spirit: eight voices of two channels, high- and low-pass filters in series, ring modulator, the touch response and 22 tones from the owner's manual. A sound module played over MIDI.",
   "kind": "synth",
-  "installs": 539
+  "installs": 539,
+  "family": "dinghy"
  },
  {
   "id": "cultbox",
@@ -504,7 +542,8 @@
   "added": "2026-11-11",
   "description": "A three-channel groovebox: a Polivoks-style duophonic synth (PLVKS), an Elka-style sample drum machine with a step sequencer, and a dub siren, with BBD echoes, per-channel character effects, arp, scal",
   "kind": "groove",
-  "installs": 55
+  "installs": 55,
+  "family": "dinghy"
  },
  {
   "id": "cut-a-dor-release",
@@ -517,7 +556,8 @@
   "added": null,
   "description": "A beat dojo for scratch DJs and beatmakers: boom bap, lo-fi and breaks from 16 rhythm families with swing and fills, an eight-lane 32-step sequencer, punch-in effects you record bar by bar, a bass voi",
   "kind": "drums",
-  "installs": 100
+  "installs": 100,
+  "family": "felucca"
  },
  {
   "id": "dark-funk-durcal-synt",
@@ -530,7 +570,8 @@
   "added": "2026-11-18",
   "description": "One press, a whole dark-funk track. Pick two of 15 styles and RITUAL summons all 4 tracks at once, always in key: acid, chopped breaks, jungle, warped funk. Play it live with mutes, stutter, build and",
   "kind": "groove",
-  "installs": 121
+  "installs": 121,
+  "family": "felucca"
  },
  {
   "id": "dark-1",
@@ -543,7 +584,8 @@
   "added": "",
   "description": "Dark-music firmware for the FM-1: 21 genres, 210 pieces, dark techno to dark ambient and darkwave. Wander evolves it on its own. Arp, Dice, step editor, new visuals, simpler settings, bigger text. Wor",
   "kind": "groove",
-  "installs": 854
+  "installs": 854,
+  "family": "felucca"
  },
  {
   "id": "daurade",
@@ -556,7 +598,8 @@
   "added": "",
   "description": "Grooves in chrome: filtered, pumping, robotic. Press PLAY and Daurade plays a filtered loop that opens over sixteen bars, a mix that pumps on every kick, a robot voice singing the hook and crisp drums",
   "kind": "groove",
-  "installs": 56
+  "installs": 56,
+  "family": "felucca"
  },
  {
   "id": "dayv-x",
@@ -569,7 +612,8 @@
   "added": "2026-11-18",
   "description": "A four-part groovebox for hazy, worn-tape music: DRIFT, a synth whose pitch never sits still, AGE, a tape stage with wow, flutter and hiss on the whole mix, a dusty synthesised drum kit with a GRIT co",
   "kind": "groove",
-  "installs": 5
+  "installs": 5,
+  "family": "felucca"
  },
  {
   "id": "dfd-acid-engine",
@@ -582,7 +626,8 @@
   "added": "2026-11-19",
   "description": "Acid and dirty electro bass machine: 16 styles, GEN / MUTATE, DIRTY LAB, sidechain & squelch from IN 1",
   "kind": "synth",
-  "installs": 115
+  "installs": 115,
+  "family": "felucca"
  },
  {
   "id": "dog5",
@@ -595,7 +640,8 @@
   "added": "2026-12-10",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "dinghy",
@@ -608,7 +654,8 @@
   "added": "2026-11-18",
   "description": "Your base for your own FM-1 or SMK-37 firmware: updates, USB rescue, MIDI over USB and TRS, USB audio, screen and storage done, plus OberVave's basics: MIDI clock sync, channel, bend, sustain, tempo",
   "kind": "dev",
-  "installs": 28
+  "installs": 28,
+  "family": "dinghy"
  },
  {
   "id": "drift",
@@ -621,7 +668,8 @@
   "added": null,
   "description": "An ambient instrument for live sessions: warm synths, spacious pads and delicate plucks over a generative Euclidean sequencer on one track, with delays and reverbs from spring to shimmer. Built on Fel",
   "kind": "synth",
-  "installs": 202
+  "installs": 202,
+  "family": "felucca"
  },
  {
   "id": "drumlab",
@@ -634,7 +682,8 @@
   "added": "2026-11-09",
   "description": "Microtonic, for the FM-1! Roll the dice for a kit, build one from scratch, or bring in your Microtonic presets and patterns. Share kits and patterns as files, and send it all to your Teenage Engineeri",
   "kind": "drums",
-  "installs": 180
+  "installs": 180,
+  "family": "dinghy"
  },
  {
   "id": "drumtonic",
@@ -647,7 +696,8 @@
   "added": "2026-11-18",
   "description": "A drum machine for the FM-1: ten synthesized drum channels, 32 patterns of up to 64 steps with p-locks, conditions, micro timing and ratchets, free recording with QUANT, beat repeat, 8 LFOs per patter",
   "kind": "drums",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "dub",
@@ -660,7 +710,8 @@
   "added": "",
   "description": "A generative dub techno machine that plays itself from the moment it is on: chord stabs into a tape echo, FM pings, a sub bass on five grooves, a ducking kick, crackle, and an eight-bar arrangement wi",
   "kind": "groove",
-  "installs": 2031
+  "installs": 2031,
+  "family": "felucca"
  },
  {
   "id": "dubplate",
@@ -673,7 +724,8 @@
   "added": "2026-12-03",
   "description": "Bass music groovebox firmware: eleven styles and 110 pieces, from heavy halftime and grime to footwork, floating jungle, dub roots and a dawn house tilt. An auto-DJ plays a set with drops, breakdowns",
   "kind": "groove",
-  "installs": 113
+  "installs": 113,
+  "family": "felucca"
  },
  {
   "id": "duell",
@@ -686,7 +738,8 @@
   "added": "",
   "description": "A MULTIMORPHING bitimbral synth: two complete parts, three ways to play them together, and a morph that glides between two versions of every sound. Ten engines with wavetables, twin filters, effects a",
   "kind": "synth",
-  "installs": 181
+  "installs": 181,
+  "family": "felucca"
  },
  {
   "id": "dungeon-tracker",
@@ -699,7 +752,8 @@
   "added": "",
   "description": "Four Track Groovebox with a dungeon crawler cooked into the home screen for the visualizer. Create your party from 8 heroes, store up to 6 sequences then string them together in Song mode!",
   "kind": "tracker",
-  "installs": 42
+  "installs": 42,
+  "family": "felucca"
  },
  {
   "id": "elixir",
@@ -712,7 +766,8 @@
   "added": "2026-11-14",
   "description": "Deep drum synth and sequencer that ports the Erica Synths LXR-02 and adds 22 more sound engines, generative sequencing, extensive randomization & modulation, live performance tricks, MIDI control of 3",
   "kind": "drums",
-  "installs": 361
+  "installs": 361,
+  "family": "felucca"
  },
  {
   "id": "estampie",
@@ -725,7 +780,8 @@
   "added": null,
   "description": "A groovebox for lively medi\u00e6val dance music: hurdy-gurdy, lutes, shawms and frame drums over drones, four tracks with 64-step sequencers, medi\u00e6val modes and temperaments, and velocity from the FM-1's",
   "kind": "groove",
-  "installs": 47
+  "installs": 47,
+  "family": "felucca"
  },
  {
   "id": "etch",
@@ -738,7 +794,8 @@
   "added": "",
   "description": "Draw your own waveforms, morph between sounds, and bring them to life with modulation, evolving textures, and powerful effects. From warm analog-inspired tones to wild experimental soundscapes, ETCH p",
   "kind": "synth",
-  "installs": 116
+  "installs": 116,
+  "family": "felucca"
  },
  {
   "id": "faded-signal",
@@ -751,7 +808,8 @@
   "added": "2026-12-02",
   "description": "A hazy, tape-worn synth inspired by Boards of Canada: 16 voices on two cores, analog, FM and DX engines, 80 sounds plus 8 user slots, a 9-track groovebox (6 drums, 3 synth lanes) with up to 64 steps",
   "kind": "synth",
-  "installs": 220
+  "installs": 220,
+  "family": "dinghy"
  },
  {
   "id": "fart-machine-one",
@@ -764,7 +822,8 @@
   "added": null,
   "description": "A questionable musical instrument: ten artisanal farts, reverb, delay and a sixteen-step sequencer.",
   "kind": "other",
-  "installs": 1656
+  "installs": 1656,
+  "family": "felucca"
  },
  {
   "id": "felucca",
@@ -777,7 +836,8 @@
   "added": "",
   "description": "The custom firmware the others build on: the FM-1's own synth engines, a sequencer, effects and a better panel, with an editor in the browser.",
   "kind": "groove",
-  "installs": 7283
+  "installs": 7283,
+  "family": "felucca"
  },
  {
   "id": "felucca_8_patterns",
@@ -790,7 +850,8 @@
   "added": "",
   "description": "A Felucca expansion. 8 patterns/track, 128 steps/pattern, pattern chain, per-step patch switch, chord modes, generative arp, LEAD (Nord), SH-DRUM (SH-4d), SWARM, FM-TONE, and WAVETONE (@ Mini-Tone) sy",
   "kind": "groove",
-  "installs": 90
+  "installs": 90,
+  "family": "felucca"
  },
  {
   "id": "felucca-chancethemaker",
@@ -803,7 +864,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "fimba",
@@ -816,7 +878,8 @@
   "added": "",
   "description": "A physically modelled kalimba: tines laid out like the real one, thumb-roll chords, mbira patterns, a sound hole to cover, grains, tape and a plate reverb. Play it in the browser first.",
   "kind": "synth",
-  "installs": 568
+  "installs": 568,
+  "family": "felucca"
  },
  {
   "id": "flat-20",
@@ -829,7 +892,8 @@
   "added": "2026-11-23",
   "description": "A circuit-level model of the Korg MS-20, built from its service manual's part values: KORG35 filters solved sample by sample, the transistor VCA, RC envelopes and a patch panel wired as real circuits.",
   "kind": "synth",
-  "installs": 57
+  "installs": 57,
+  "family": "dinghy"
  },
  {
   "id": "flyfish",
@@ -842,7 +906,8 @@
   "added": "",
   "description": "One piece on the FM-1: Chopin's Etude in C major, Op. 10 No. 1, on a sampled Steinway D. Flyfish plays it and lets you shape it, practise it and move it.",
   "kind": "other",
-  "installs": 21
+  "installs": 21,
+  "family": "felucca"
  },
  {
   "id": "multiverse-combined",
@@ -855,7 +920,8 @@
   "added": "2026-12-09",
   "description": "Ten FM-1 Multiverse instruments in one firmware. At power-on pick K-Tea, Maradonna, Manhattan, Maestr0, Wa-Tur, G0 Han, Melt with Miami, C0D3 4H, Mo Art Feud or BoleTE. Each keeps its own sound engine",
   "kind": "synth",
-  "installs": 6
+  "installs": 6,
+  "family": "dinghy"
  },
  {
   "id": "06",
@@ -868,7 +934,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "quest",
@@ -881,7 +948,8 @@
   "added": "",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "tonic",
@@ -894,7 +962,8 @@
   "added": "2026-12-01",
   "description": "A Microtonic-style drum machine for the FM-1, nothing sampled: eight tracks with their own sound engine, step sequencer with p-locks and chance, patterns, song mode, reverb, delay, sidechain, MIDI and",
   "kind": "groove",
-  "installs": 61
+  "installs": 61,
+  "family": "felucca"
  },
  {
   "id": "1971",
@@ -907,7 +976,8 @@
   "added": "2026-11-12",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "800",
@@ -920,7 +990,8 @@
   "added": "2026-11-20",
   "description": "A fan-made Korg Poly-800: its 64 factory programs plus 64 slots of your own, edited the Poly-800 way, its chorus and 256-note step sequencer, with a phaser, a tape echo, a high-pass, MIDI clock in or",
   "kind": "synth",
-  "installs": 90
+  "installs": 90,
+  "family": "felucca"
  },
  {
   "id": "amy",
@@ -933,7 +1004,8 @@
   "added": "2026-11-11",
   "description": "A six-voice analog-style synth: AMY's emulations of the 128 Juno-60 factory patches, shaped with the AMYboard editor's patch knobs (oscillators, LFO, filter, envelopes, EQ, chorus, reverb, distortion)",
   "kind": "synth",
-  "installs": 12
+  "installs": 12,
+  "family": "felucca"
  },
  {
   "id": "chord",
@@ -946,7 +1018,8 @@
   "added": null,
   "description": "A chord machine after the HiChord, with extras: chords in a key under the white keys, slash chords and inversions, sounds, envelopes, effects and a looper.",
   "kind": "chords",
-  "installs": 386
+  "installs": 386,
+  "family": "felucca"
  },
  {
   "id": "gm",
@@ -959,7 +1032,8 @@
   "added": "",
   "description": "A General MIDI sequencer with 16 tracks, 128 General MIDI instruments to choose from and a drum kit (on track 10). It can store up to 64 songs, each containing up to 128 measures.",
   "kind": "groove",
-  "installs": 113
+  "installs": 113,
+  "family": "felucca"
  },
  {
   "id": "haave",
@@ -972,7 +1046,8 @@
   "added": "2026-11-20",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "trax",
@@ -985,7 +1060,8 @@
   "added": null,
   "description": "A Mega Drive / Genesis music tracker. It emulates the YM2612 and SN76489 chips: six FM channels, three square waves and noise, with Deflemask-style effects, 128 FM presets, a drum kit on the DAC, 256",
   "kind": "tracker",
-  "installs": 19
+  "installs": 19,
+  "family": "felucca"
  },
  {
   "id": "windsynth",
@@ -998,7 +1074,8 @@
   "added": "",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "fm_lab",
@@ -1011,7 +1088,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "fmel-1",
@@ -1024,7 +1102,8 @@
   "added": "",
   "description": "Mellotron-style tape sounds, coloured with effects and lo-fi tape: flutes, strings and choirs as on the old tape frames, played from the keys.",
   "kind": "synth",
-  "installs": 616
+  "installs": 616,
+  "family": "dinghy"
  },
  {
   "id": "fmel-1-javoo97",
@@ -1037,7 +1116,8 @@
   "added": "2026-11-25",
   "description": "Mellotron-style tape sounds, coloured with effects and lo-fi tape: flutes, strings and choirs as on the old tape frames, played from the keys.",
   "kind": "synth",
-  "installs": 616
+  "installs": 616,
+  "family": "dinghy"
  },
  {
   "id": "fmini",
@@ -1050,7 +1130,8 @@
   "added": "",
   "description": "A three-oscillator monosynth in the spirit of the classic Moogs: a 24 dB/octave ladder filter, two contours, 100 factory patches, an arpeggiator, a sequencer and MIDI. Built on Felucca.",
   "kind": "synth",
-  "installs": 5963
+  "installs": 5963,
+  "family": "felucca"
  },
  {
   "id": "fmlarynx",
@@ -1063,7 +1144,8 @@
   "added": "2026-11-19",
   "description": "A throaty talking formant synth with a 303-style sequencer: a saw wave through a three-formant vowel filter, resonant low-pass, drive and ping-pong delay. 16 steps with vowels, accent and slide, a pat",
   "kind": "synth",
-  "installs": 0
+  "installs": 0,
+  "family": "fm1base"
  },
  {
   "id": "fomajam",
@@ -1076,7 +1158,8 @@
   "added": "2026-12-06",
   "description": "A drum machine in the classic step-grid style: voices after the 909, 808, 707, 606, DMX and more, a machine per voice, accents and patterns. Play it in the browser first.",
   "kind": "drums",
-  "installs": 71
+  "installs": 71,
+  "family": "felucca"
  },
  {
   "id": "fomni",
@@ -1089,7 +1172,8 @@
   "added": "",
   "description": "A chord harp inspired by the Omnichord: strum the white keys, pick chords on the black ones.",
   "kind": "chords",
-  "installs": 1126
+  "installs": 1126,
+  "family": "felucca"
  },
  {
   "id": "freitakt",
@@ -1102,7 +1186,8 @@
   "added": "2026-12-02",
   "description": "A Model:Cycles-style groovebox: 6 tracks with free polymeter and polyrhythm, parameter and machine locks, per-step note length, ARP/retrigger, a CHORD machine and MIDI out. A fork of Hortator.",
   "kind": "groove",
-  "installs": 95
+  "installs": 95,
+  "family": "felucca"
  },
  {
   "id": "frodhes",
@@ -1115,7 +1200,8 @@
   "added": "",
   "description": "Physically modelled electric pianos (tine and reed types), vibraphone and marimba. No samples. 14 voices, drive, tremolo or wah, phaser, chorus, delay and reverb, tap tempo and MIDI clock, an arpeggia",
   "kind": "synth",
-  "installs": 409
+  "installs": 409,
+  "family": "dinghy"
  },
  {
   "id": "fumi-1",
@@ -1128,7 +1214,8 @@
   "added": "",
   "description": "A shigin conductor after the Suiko ST-50: its two rows of keys, the key set in hons\u016b, equal or its own just tuning, a koto and twelve more sounds on a 6-op FM engine, ring time, vibrato, trill and a l",
   "kind": "chords",
-  "installs": 420
+  "installs": 420,
+  "family": "felucca"
  },
  {
   "id": "gabberkix",
@@ -1141,7 +1228,8 @@
   "added": "2026-12-05",
   "description": "A hardcore kick designer: a synthesized 909 through EQ, distortion and hard clippers, with a punch and a sub layer. Throw random gabber kicks, shape every stage, keep 16 presets, resample one into a n",
   "kind": "drums",
-  "installs": 86
+  "installs": 86,
+  "family": "fm1base"
  },
  {
   "id": "gator",
@@ -1154,7 +1242,8 @@
   "added": null,
   "description": "A monophonic macro-oscillator on the open Plaits DSP: all 24 models with harmonics, timbre and morph, an 8-slot mod matrix fed by an envelope, two LFOs, velocity, aftertouch and random, a low-pass gat",
   "kind": "synth",
-  "installs": 29
+  "installs": 29,
+  "family": "felucca"
  },
  {
   "id": "ghoulbox-fm1-dungeon-synth",
@@ -1167,7 +1256,8 @@
   "added": null,
   "description": "Dungeon synth: a cathedral hall reverb, tape and crush, a hurdy-gurdy engine, choirs, organs, psaltery and harp",
   "kind": "groove",
-  "installs": 2748
+  "installs": 2748,
+  "family": "felucca"
  },
  {
   "id": "ghoulbox-plugin",
@@ -1180,7 +1270,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "glitch",
@@ -1193,7 +1284,8 @@
   "added": "2026-11-19",
   "description": "GR!MM 3.0 for the M-VAVE FM-1 with a glitch lane: any step of any track can carry a glitch (stutter, reverse, tape stop, crush, chop, throw, drop) with its own chance, so the pattern glitches itself",
   "kind": "groove",
-  "installs": 104
+  "installs": 104,
+  "family": "dinghy"
  },
  {
   "id": "glitchbox",
@@ -1206,7 +1298,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "golana",
@@ -1219,7 +1312,8 @@
   "added": null,
   "description": "One analog-style synth laid out like the classic microKORG, with a screen that draws the sound.",
   "kind": "synth",
-  "installs": 413
+  "installs": 413,
+  "family": "felucca"
  },
  {
   "id": "golana-dz",
@@ -1232,7 +1326,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "grimm",
@@ -1245,7 +1340,8 @@
   "added": "",
   "description": "Dark ambient, dungeon synth and deathdream firmware: 4 tracks, 7 sound sources, real recorded choirs, tracks that play by themselves, three screen looks, and long tape, granular and reverb effects. Ne",
   "kind": "groove",
-  "installs": 3393
+  "installs": 3393,
+  "family": "dinghy"
  },
  {
   "id": "grain_piano",
@@ -1258,7 +1354,8 @@
   "added": "2026-11-29",
   "description": "A granular grand piano: the Salamander grand broken into grains. 8 presets with two macros each, smart HOLD, backwards grains, halos, textures (rain, vinyl, sea), MEMORY, PULSE, key pressure and 15 sc",
   "kind": "synth",
-  "installs": 205
+  "installs": 205,
+  "family": "fm1base"
  },
  {
   "id": "guitchordi",
@@ -1271,7 +1368,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "guru-600",
@@ -1284,7 +1382,8 @@
   "added": "2026-11-11",
   "description": "FM-1 becomes Prophet-600: 255 sounds, HPF, 12 dB slope, sub-osc, noise, 2nd LFO, wider Poly-Mod, unison, 8 voices. MORPH, MUTATE. 4 tracks: sequencer, arp, 2 inserts each. Chord memory. MIDI knobs. Fu",
   "kind": "synth",
-  "installs": 746
+  "installs": 746,
+  "family": "felucca"
  },
  {
   "id": "h1",
@@ -1297,7 +1396,8 @@
   "added": "2026-12-02",
   "description": "handy-1 (h1): sixteen instruments, each a full-screen animated picture you play. PRESETS changes the instrument, ALGORITHM changes its character, and the four knobs always shape the sound and the pict",
   "kind": "synth",
-  "installs": 2329
+  "installs": 2329,
+  "family": "fm1base"
  },
  {
   "id": "hawk-chua",
@@ -1310,7 +1410,8 @@
   "added": null,
   "description": "Noise and modeling synth with GM-style presets (4 banks, 512) and a 4-track tape recorder: each voice a live Chua circuit or noise program, through vactrol gates into resonators and piano, drum, voice",
   "kind": "synth",
-  "installs": 44
+  "installs": 44,
+  "family": "felucca"
  },
  {
   "id": "hera",
@@ -1323,7 +1424,8 @@
   "added": null,
   "description": "A chord groovebox after the Roland J-6: 100 chord sets, 9 phrase styles with 12 variations each and a 64-pattern step sequencer, on a four-voice Juno-style synth from Clipper with chorus, delay and re",
   "kind": "groove",
-  "installs": 90
+  "installs": 90,
+  "family": "dinghy"
  },
  {
   "id": "hortator",
@@ -1336,7 +1438,8 @@
   "added": null,
   "description": "A drum machine: eight tracks of drums, a step sequencer, Grids, a pumping compressor, LFOs, resonators and live effects. Play it in the browser first.",
   "kind": "drums",
-  "installs": 1201
+  "installs": 1201,
+  "family": "felucca"
  },
  {
   "id": "hungry-travis",
@@ -1349,7 +1452,8 @@
   "added": "2026-11-08",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "hyp1",
@@ -1362,7 +1466,8 @@
   "added": null,
   "description": "Hypnotic techno and acid: a breathing pad, a deep drone, a generative 303 line and grain over drums you sequence. Flip patterns on the bar, break it down, build it up. Forked from AMB-1. One of a pack of four: LOF-1 (a lofi groovebox), ECO-1 (a plant plays it) and GRAV-1 (a star and its planets), experimental, on its project page.",
   "kind": "groove",
-  "installs": 1489
+  "installs": 1489,
+  "family": "felucca"
  },
  {
   "id": "jam-playground",
@@ -1375,7 +1480,8 @@
   "added": null,
   "description": "Jam Playground plays a new song the moment you turn the FM-1 on. Four synths and eleven drums sound together. Turn a knob to change the vibe, the scale, a sound, or an effect, and play along.",
   "kind": "groove",
-  "installs": 48
+  "installs": 48,
+  "family": "felucca"
  },
  {
   "id": "jangada",
@@ -1388,7 +1494,8 @@
   "added": null,
   "description": "Dark, industrial, Brazilian: drones that breathe, ten engines (6-op FM, a superwave analog with a ladder filter), four tracks, a mod matrix, live effects.",
   "kind": "groove",
-  "installs": 133
+  "installs": 133,
+  "family": "felucca"
  },
  {
   "id": "jiant",
@@ -1401,7 +1508,8 @@
   "added": "",
   "description": "A bio-synthetic groovebox: six tracks drawn as living beings in thermal colours, eight engines (FM6 with Dexed, analog, phase, voice\u2026), mutating macros, song mode from SLOOP. Not yet tested much on a",
   "kind": "groove",
-  "installs": 14482
+  "installs": 14482,
+  "family": "felucca"
  },
  {
   "id": "jr-106",
@@ -1414,7 +1522,8 @@
   "added": "2026-12-11",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "m-vance",
@@ -1427,7 +1536,8 @@
   "added": "2026-12-10",
   "description": "A JP-8000/8080-style virtual analog on twelve voices: the JT-8000 engine ported to the FM-1, with Super Saw, the JP filter, multi-effects, delay, a plate reverb, an arpeggiator and 64 programs, every",
   "kind": "synth",
-  "installs": 19
+  "installs": 19,
+  "family": "dinghy"
  },
  {
   "id": "juicy",
@@ -1440,7 +1550,8 @@
   "added": "2026-11-19",
   "description": "A groovebox for jamming, made easy to pick up: drums, bass, an arpeggiator that follows the pad's chords, a pad and a lead, in patterns and a chain. Pick a key and the keys light up what fits; grooves",
   "kind": "groove",
-  "installs": 5
+  "installs": 5,
+  "family": "dinghy"
  },
  {
   "id": "karma",
@@ -1453,7 +1564,8 @@
   "added": "",
   "description": "A four-track groovebox: an acid bass or a Juno-style poly, physical modelling, two dozen synthesis models and a drum synth. A 64-step sequencer with song mode, generators that write parts on one chord",
   "kind": "groove",
-  "installs": 1007
+  "installs": 1007,
+  "family": "felucca"
  },
  {
   "id": "kitten-rack",
@@ -1466,7 +1578,8 @@
   "added": "",
   "description": "A Eurorack-style modular synth: 57 modules (VCOs, a chord VCO with arpeggiator, a Moog-style ladder, a Moog 960-style sequencer that plays your voices, a low pass gate, Turing, Marbles, chaos, effects",
   "kind": "synth",
-  "installs": 27
+  "installs": 27,
+  "family": "felucca"
  },
  {
   "id": "kitten-synths",
@@ -1479,7 +1592,8 @@
   "added": "2026-11-12",
   "description": "NEW: six tracks and 8-channel USB recording of all of them, clean with every track and effect running: the two drum tracks now share the two cores. Four synths (one a Minimoog-style MUUG with 100 soun",
   "kind": "groove",
-  "installs": 219
+  "installs": 219,
+  "family": "felucca"
  },
  {
   "id": "kriechstrom",
@@ -1492,7 +1606,8 @@
   "added": "2026-11-12",
   "description": "Dark industrial and EBM groovebox: four tracks, pedalboards, a sampler, damage, wall of sound, audio in. Built on Felucca",
   "kind": "groove",
-  "installs": 57
+  "installs": 57,
+  "family": "felucca"
  },
  {
   "id": "kurzhaar",
@@ -1505,7 +1620,8 @@
   "added": "2026-11-18",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "lcd-4",
@@ -1518,7 +1634,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "loom-co-oscillator",
@@ -1531,7 +1648,8 @@
   "added": null,
   "description": "Four synth and sampler tracks and a drum track on 14 engines, among them wavetable, 6-op FM, tape scrub, granular and a slicer; a 64-step sequencer, a chord progression generator, macros and sidechain",
   "kind": "groove",
-  "installs": 60
+  "installs": 60,
+  "family": "felucca"
  },
  {
   "id": "luxr",
@@ -1544,7 +1662,8 @@
   "added": "2026-11-19",
   "description": "An LXR-style drum machine: eight sounds, each a synth and a sample layer, with drive, delay, reverb, filter, compressor and limiter. 16 patterns of up to 64 steps, per-track speed, locks, conditional",
   "kind": "drums",
-  "installs": 19
+  "installs": 19,
+  "family": "felucca"
  },
  {
   "id": "maku",
@@ -1557,7 +1676,8 @@
   "added": null,
   "description": "An ambience machine for DJ interludes: switch it on and a random world in key plays, four parts, buttons that are verbs, and the worlds you like breed new ones. Clock follow. Play it in the browser fi",
   "kind": "groove",
-  "installs": 290
+  "installs": 290,
+  "family": "felucca"
  },
  {
   "id": "manta",
@@ -1570,7 +1690,8 @@
   "added": "2026-11-19",
   "description": "Generative Latin grooves for the FM-1: a band on the clave in twelve styles, from salsa and mambo to bolero, bossa and tango, with sampled percussion, upright piano, brass, sax, violins and double bas",
   "kind": "groove",
-  "installs": 41
+  "installs": 41,
+  "family": "felucca"
  },
  {
   "id": "matryoshka",
@@ -1583,7 +1704,8 @@
   "added": null,
   "description": "A modular synth for the FM-1: 30 factory patches built from nested modules, from classic polysynths to drum machines, each played with four knobs per page, plus a step sequencer with patterns and song",
   "kind": "synth",
-  "installs": 5
+  "installs": 5,
+  "family": "felucca"
  },
  {
   "id": "melodee",
@@ -1596,7 +1718,8 @@
   "added": "",
   "description": "Total playing pleasure, far beyond Felucca: recording without quantize, microtonal scales, a Casio CZ-1, a bit-by-bit Dexed, scale modes made for an MPC Sample as its companion.",
   "kind": "groove",
-  "installs": 3410
+  "installs": 3410,
+  "family": "felucca"
  },
  {
   "id": "min1",
@@ -1609,7 +1732,8 @@
   "added": null,
   "description": "A tiny minimalist ensemble after Philip Glass: it starts playing when you switch on, you join whenever you like. In EASY mode every white key is a chord that fits. Four models, twenty pieces.",
   "kind": "other",
-  "installs": 127
+  "installs": 127,
+  "family": "felucca"
  },
  {
   "id": "mini-grain",
@@ -1622,7 +1746,8 @@
   "added": "2026-11-19",
   "description": "A granular synth on your FM-1: two polyphonic granular parts plus a drone and a pad, each with a filter, two LFOs and its own step sequencer, into a shared ping-pong delay and plate reverb. Seven samp",
   "kind": "synth",
-  "installs": 17
+  "installs": 17,
+  "family": "felucca"
  },
  {
   "id": "mini-ju08",
@@ -1635,7 +1760,8 @@
   "added": "2026-11-11",
   "description": "A Jupiter-8 style synthesizer for the M-VAVE FM-1 (both hardware versions). Eight voices in two parts (Whole, Dual, Split or 2-Part), two VCOs per voice with sync and cross mod, HPF and 12/24 dB ladde",
   "kind": "synth",
-  "installs": 38
+  "installs": 38,
+  "family": "felucca"
  },
  {
   "id": "mini-tone",
@@ -1648,7 +1774,8 @@
   "added": null,
   "description": "Felucca with six tracks and new engines: SID, Braids' 48 models, a TB-303 and engines after Elektron's Analog Four, SY Chip and Digitone 2, a ping-pong delay and a new reverb. Built on Felucca 1.5.",
   "kind": "groove",
-  "installs": 307
+  "installs": 307,
+  "family": "felucca"
  },
  {
   "id": "mnm1",
@@ -1661,7 +1788,8 @@
   "added": null,
   "description": "Six monophonic tracks of synth and FX machines, pages of eight knobs, a filter and a tape delay on every track, three LFOs a track, parameter locks and slides. Forked from Hortator, with sounds ported",
   "kind": "groove",
-  "installs": 281
+  "installs": 281,
+  "family": "felucca"
  },
  {
   "id": "modular-koi",
@@ -1674,7 +1802,8 @@
   "added": "2026-11-26",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "modular-landscape",
@@ -1687,7 +1816,8 @@
   "added": "2026-12-07",
   "description": "Modular Landscape turns the FM-1 into a bowed folk guitar, recorded by the composer for this instrument, with effects made for film music: sustain, breath, an octave below, a drone, distance, a mute",
   "kind": "synth",
-  "installs": 8
+  "installs": 8,
+  "family": "felucca"
  },
  {
   "id": "modular-one",
@@ -1700,7 +1830,8 @@
   "added": "2026-11-10",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "modular-1",
@@ -1713,7 +1844,8 @@
   "added": "2026-12-07",
   "description": "A patchable synth after the Nord Modular: build patches from modules and cables in a browser editor, send them over USB, switch patches and modules on the device, tweak them with the knobs and play th",
   "kind": "synth",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "modular-compagnon",
@@ -1726,7 +1858,8 @@
   "added": "2026-11-10",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "monk",
@@ -1739,7 +1872,8 @@
   "added": "",
   "description": "Twelve singers, from Jerry the monk to Snider the punk, each in its own voice: MonkSynth's formant voices, played with velocity and pressure from the FM-1's own keys.",
   "kind": "synth",
-  "installs": 616
+  "installs": 616,
+  "family": "felucca"
  },
  {
   "id": "monohull",
@@ -1752,7 +1886,8 @@
   "added": "2026-11-19",
   "description": "A monosynth: one voice with analogue-modelled oscillators and five filters (ladder, diode ladder, OTA, Sallen-Key, state-variable), unison, chorus, delay and reverb, and 14 presets.",
   "kind": "synth",
-  "installs": 11
+  "installs": 11,
+  "family": "felucca"
  },
  {
   "id": "mope-1",
@@ -1765,7 +1900,8 @@
   "added": "",
   "description": "A sad wavetable synth played by a pixel blob in a rainy room: its eyes are the filter, its mouth the envelope, its tears the delay. Gloomy beats with auto-bass, an arpeggiator, a pattern sequencer, tw",
   "kind": "synth",
-  "installs": 87
+  "installs": 87,
+  "family": "felucca"
  },
  {
   "id": "morpheus",
@@ -1778,7 +1914,8 @@
   "added": "2026-11-19",
   "description": "A pattern sequencer after Reason's Matrix: up to four channels of MIDI sequence data out, and a few voices built in to build the patterns with.",
   "kind": "other",
-  "installs": 15
+  "installs": 15,
+  "family": "dinghy"
  },
  {
   "id": "morse",
@@ -1791,7 +1928,8 @@
   "added": "2026-11-19",
   "description": "Learn and use Morse code: key on the piano keys (straight key or iambic paddles) and read what you sent, drill short and long presses, learn by sound with flash cards, hear endless practice, type lett",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "fm1base"
  },
  {
   "id": "mutable-dreams",
@@ -1804,7 +1942,8 @@
   "added": "",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "fm1base"
  },
  {
   "id": "mvane-yard",
@@ -1817,7 +1956,8 @@
   "added": "2026-11-21",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "fm1base"
  },
  {
   "id": "nachtfahrt",
@@ -1830,7 +1970,8 @@
   "added": "",
   "description": "Generative 1970s Berlin School: two sequencers drift against each other over a drone, in eight endless pieces. Play a melody on the white keys and the lead answers it, takes it as its theme and grows",
   "kind": "synth",
-  "installs": 1765
+  "installs": 1765,
+  "family": "felucca"
  },
  {
   "id": "nauclerus",
@@ -1843,7 +1984,8 @@
   "added": "",
   "description": "An eight-track groovebox for the M-VAVE FM-1 with classic drum models, up to two 303-style ACID bass voices, 64-step patterns, ORB Remix and TB-3PO generation, Grids, motion recording, parameter locks",
   "kind": "groove",
-  "installs": 80
+  "installs": 80,
+  "family": "felucca"
  },
  {
   "id": "nc-companion",
@@ -1856,7 +1998,8 @@
   "added": "2026-11-19",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "neon",
@@ -1869,7 +2012,8 @@
   "added": "2026-11-19",
   "description": "A synthwave groovebox: Juno pads, supersaw leads, pulsing basses and 80s drum machines. Pick a mood and one chord progression drives every track; WRITE drafts a part for each sound and VARY turns a ba",
   "kind": "groove",
-  "installs": 223
+  "installs": 223,
+  "family": "felucca"
  },
  {
   "id": "niagara-drift",
@@ -1882,7 +2026,8 @@
   "added": "",
   "description": "Two drones you play by shaping them, from a glowing hum to harsh, self-oscillating sound: virtual-analog waves or six Mutable Instruments Plaits engines, with Rings strings ringing in sympathy. Preset",
   "kind": "synth",
-  "installs": 2092
+  "installs": 2092,
+  "family": "felucca"
  },
  {
   "id": "nomanskyfm",
@@ -1895,7 +2040,8 @@
   "added": "2026-12-06",
   "description": "A space adventure while you make music, built on SLOOP 2.7.1: fly between planets with two knobs, land, mine, fight sentinels and warp between stars, every SLOOP screen floating over the game.",
   "kind": "other",
-  "installs": 131
+  "installs": 131,
+  "family": "felucca"
  },
  {
   "id": "noiz_demons",
@@ -1908,7 +2054,8 @@
   "added": null,
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "norilsk",
@@ -1921,7 +2068,8 @@
   "added": "2026-11-20",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "obervave-fm1",
@@ -1934,7 +2082,8 @@
   "added": null,
   "description": "4 tracks (synth or audio) \u00b7 analog poly \u00b7 arp \u00b7 chords & microtonal tunings \u00b7 sequencer \u00b7 mixer with drive and master \u2013 native VIBE firmware",
   "kind": "synth",
-  "installs": 5253
+  "installs": 5253,
+  "family": "dinghy"
  },
  {
   "id": "obssynth",
@@ -1947,7 +2096,8 @@
   "added": "2026-11-19",
   "description": "A four-voice synthesizer: two oscillators per voice, each STD (8 waves), SUPER (7 detuned saws, squares, triangles or sines), WT or GRAIN; a 12/24 dB multimode filter, two ADSRs, two LFOs, unison, del",
   "kind": "synth",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "ombak",
@@ -1960,7 +2110,8 @@
   "added": "2026-11-10",
   "description": "A shimmering bronze ensemble from Bali and Java that plays itself the moment you switch on. Touch a white key and gongs, drums and interlocking bells follow your melody; rest and it carries on. Eleven",
   "kind": "synth",
-  "installs": 94
+  "installs": 94,
+  "family": "felucca"
  },
  {
   "id": "opn-1",
@@ -1973,7 +2124,8 @@
   "added": "",
   "description": "The Sega Genesis / Mega Drive's Yamaha YM2612: six channels of 4-operator FM. Its web app takes patches from game music (VGM) and OPM files and streams VGM tunes to the FM-1 to play.",
   "kind": "synth",
-  "installs": 90
+  "installs": 90,
+  "family": "dinghy"
  },
  {
   "id": "orbit",
@@ -1986,7 +2138,8 @@
   "added": "",
   "description": "A four-track groovebox: three synths and a drum machine in a colour-coded Synth, Drum, Event Tape and Mixer workflow, loops turned into songs, user macros, screens after the OP-1. Based on SLOOP.",
   "kind": "groove",
-  "installs": 413
+  "installs": 413,
+  "family": "felucca"
  },
  {
   "id": "orbita",
@@ -1999,7 +2152,8 @@
   "added": "2026-12-02",
   "description": "A generative FM instrument: three voices play interlocking euclidean rhythms while the screen draws their orbits live as Lissajous figures, polar roses and epicycles. NEW: ARP opens SOUNDS, pick each",
   "kind": "synth",
-  "installs": 42
+  "installs": 42,
+  "family": "felucca"
  },
  {
   "id": "organvave",
@@ -2012,7 +2166,8 @@
   "added": "2026-12-09",
   "description": "A Hammond B3 emulation for the FM-1 and SMK-37. Based on our beloved SetBFree with extras added.",
   "kind": "synth",
-  "installs": 13
+  "installs": 13,
+  "family": "felucca"
  },
  {
   "id": "paperlagoon",
@@ -2025,7 +2180,8 @@
   "added": "2026-11-18",
   "description": "A generative ambient firmware. FM voices through a tape echo and a plate play by themselves in seven worlds that exist nowhere. You steer from outside: a key offers something to a hidden state, the kn",
   "kind": "synth",
-  "installs": 31
+  "installs": 31,
+  "family": "fm1base"
  },
  {
   "id": "penumbra",
@@ -2038,7 +2194,8 @@
   "added": "",
   "description": "An ambient space-drone synth that plays itself until you do. Drone voices drift in and out, a far-off voice sings, and the sound glides from scene to scene as an eclipse crosses the screen. Every key",
   "kind": "synth",
-  "installs": 591
+  "installs": 591,
+  "family": "felucca"
  },
  {
   "id": "pigeon",
@@ -2051,7 +2208,8 @@
   "added": "2026-11-19",
   "description": "An old-school hip-hop and house sampler after the SP-404 and the PO-33: two song samples and a 16-pad kit, up to 32 chops a song, a 64-step sequencer, patterns and a song arrangement. Built on Felucca",
   "kind": "drums",
-  "installs": 55
+  "installs": 55,
+  "family": "felucca"
  },
  {
   "id": "piterfly",
@@ -2064,7 +2222,8 @@
   "added": "2026-11-09",
   "description": "A groovebox OS for M-VAVE FM-1, built on SLOOP and Felucca: six synths plus two independent drum tracks, 24 patterns, 128 SONG positions and up to eight named songs in 352 KiB shared storage. Save/loa",
   "kind": "groove",
-  "installs": 8
+  "installs": 8,
+  "family": "felucca"
  },
  {
   "id": "pocketband",
@@ -2077,7 +2236,8 @@
   "added": "2026-11-18",
   "description": "A band in your FM-1. Pick a spot on a map of 16 genre towns and it writes a four-piece sketch: drums, bass, keys and lead in one key. Re-roll parts, audition players, jam, morph, play punch-in effects",
   "kind": "groove",
-  "installs": 16
+  "installs": 16,
+  "family": "felucca"
  },
  {
   "id": "gammawave",
@@ -2090,7 +2250,8 @@
   "added": "2026-11-19",
   "description": "The companion to the GammaWave desktop synth: four industrial distortions, vowel and scream filters, an FFT spectrogram, a four-track tape deck screen and a song generator with 49 genres, trap and dri",
   "kind": "groove",
-  "installs": 145
+  "installs": 145,
+  "family": "felucca"
  },
  {
   "id": "polly",
@@ -2103,7 +2264,8 @@
   "added": "",
   "description": "A pocket arranger after the QY70: pick a style, play three keys for a chord and a band of eight follows, songs from sections, General MIDI sounds from Sonivox EAS, and a General MIDI module over MIDI",
   "kind": "chords",
-  "installs": 141
+  "installs": 141,
+  "family": "fm1base"
  },
  {
   "id": "purplemonkey",
@@ -2116,7 +2278,8 @@
   "added": null,
   "description": "A first instrument for toddlers: random key bashing and knob turning are rewarded with dancing animated pets and little musical sequences. Press a key, any key.",
   "kind": "other",
-  "installs": 243
+  "installs": 243,
+  "family": "felucca"
  },
  {
   "id": "quantum-gammawave",
@@ -2129,7 +2292,8 @@
   "added": "2026-12-09",
   "description": "A six-track groovebox for the M-VAVE FM-1: nine engines and 273 sounds (analog, six-operator FM, wavetable, digital drums), a 64-step sequencer with probability and ratchets, song mode, scales and cho",
   "kind": "groove",
-  "installs": 48
+  "installs": 48,
+  "family": "felucca"
  },
  {
   "id": "quartet",
@@ -2142,7 +2306,8 @@
   "added": "2026-11-18",
   "description": "A pedal-driven groovebox for musicians: lead, pads, bass and drums, each through its own board of 30 effect pedals. 72 sounds, 23 kits, step and live recording, and a song sequencer.",
   "kind": "groove",
-  "installs": 30
+  "installs": 30,
+  "family": "dinghy"
  },
  {
   "id": "felucca-rainbow",
@@ -2155,7 +2320,8 @@
   "added": "2026-12-06",
   "description": "A music toy for little children: 63 cartoon friends, every key in tune, chords, strumming, songs to follow and an ear game, notes on a staff, a volume cap for small ears.",
   "kind": "other",
-  "installs": 1335
+  "installs": 1335,
+  "family": "fm1base"
  },
  {
   "id": "rick-wright",
@@ -2168,7 +2334,8 @@
   "added": "2026-12-07",
   "description": "A tribute to Richard Wright: 48 sounds after his organs, pads, leads and strings, and ten drum kits, on four engines with per-sound effects. Four tracks, a phrase looper with overdub and play-over, an",
   "kind": "synth",
-  "installs": 77
+  "installs": 77,
+  "family": "dinghy"
  },
  {
   "id": "rupture",
@@ -2181,7 +2348,8 @@
   "added": "2026-11-19",
   "description": "A monophonic bass synth on Cycle Exchange Synthesis: two sub-oscillators, a ladder filter, Channel EQ, eight effects from MOSFET drive to octave fuzz, a step sequencer up to 128 steps and an arpeggiat",
   "kind": "synth",
-  "installs": 26
+  "installs": 26,
+  "family": "felucca"
  },
  {
   "id": "s1vave",
@@ -2194,7 +2362,8 @@
   "added": null,
   "description": "8-voice virtual analog tweak synth with 64-step sequencer \u2013 native VIBE firmware",
   "kind": "synth",
-  "installs": 752
+  "installs": 752,
+  "family": "dinghy"
  },
  {
   "id": "satie-1",
@@ -2207,7 +2376,8 @@
   "added": "2026-11-19",
   "description": "Erik. Evolved. Ten Satie pieces become an evolving electronic soundtrack in five moods. Choose a tune, set the pace and blend Solo, Duet or Trio. Shape each instrument, add vinyl colour and synced delay, or simply let it play. GLO opens the quick guide.",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "scintilla",
@@ -2220,7 +2390,8 @@
   "added": "",
   "description": "The 1981 Elka Synthex on the FM-1: all 80 factory sounds, Paul Wiffen's laser harp among them, checked sample by sample against the original. Two layers of 8 voices (single, split, double), poly, mono",
   "kind": "synth",
-  "installs": 168
+  "installs": 168,
+  "family": "dinghy"
  },
  {
   "id": "jfm-sebastian",
@@ -2233,7 +2404,8 @@
   "added": "2026-12-02",
   "description": "Sebastian turns the FM-1 into a binaural hybrid polysynth: six stereo voices of two engines each, Super wavetables, a 24 dB ladder, chords per sound (Vangelis-style voicings or your own), an arpeggiat",
   "kind": "synth",
-  "installs": 51
+  "installs": 51,
+  "family": "fm1base"
  },
  {
   "id": "shineon",
@@ -2246,7 +2418,8 @@
   "added": "",
   "description": "A string ensemble in the spirit of the late-70s machines, grown out of OberVave: divide-down keyers with 16', 8' and 4' footages, register filters, a BBD ensemble and a phaser per sound. Now on four t",
   "kind": "synth",
-  "installs": 322
+  "installs": 322,
+  "family": "dinghy"
  },
  {
   "id": "sid-1",
@@ -2259,7 +2432,8 @@
   "added": "2026-11-07",
   "description": "The Commodore 64's SID chip, twice for six voices. Its web app edits patches and takes them straight from .sid game music files.",
   "kind": "synth",
-  "installs": 82
+  "installs": 82,
+  "family": "dinghy"
  },
  {
   "id": "sill",
@@ -2272,7 +2446,8 @@
   "added": "",
   "description": "Generative 90s eurodance, pickled in 1995. Press PLAY and Sill writes a song and plays it: offbeat basses, piano and supersaw stabs, a chorus hook with a choir and a key change for the last chorus. Te",
   "kind": "groove",
-  "installs": 149
+  "installs": 149,
+  "family": "felucca"
  },
  {
   "id": "sillage",
@@ -2285,7 +2460,8 @@
   "added": "2026-11-27",
   "description": "Sillage 3.9.1: an 8-track groovebox for the M-VAVE FM-1, based on Skiff and Felucca. Up to 256 steps per track with flexible A-B-C-D lengths, polymeter and 454 presets. Five-table wavetable engine wit",
   "kind": "groove",
-  "installs": 182
+  "installs": 182,
+  "family": "felucca"
  },
  {
   "id": "skiff",
@@ -2298,7 +2474,8 @@
   "added": "",
   "description": "Six tracks of synths and drums with a groovebox's workflow: fourteen engines, a 64-step sequencer with chords, ratchets, trig conditions and locks, songs, PERFORM with scenes, six themes and a browser",
   "kind": "groove",
-  "installs": 10712
+  "installs": 10712,
+  "family": "felucca"
  },
  {
   "id": "skiff-atlatl",
@@ -2311,7 +2488,8 @@
   "added": "2026-11-13",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "sloop",
@@ -2324,7 +2502,8 @@
   "added": null,
   "description": "A live groovebox: tracks, layers, a step sequencer, song mode, punch-in effects and samples, played on the FM-1 in real time.",
   "kind": "groove",
-  "installs": 21233
+  "installs": 21233,
+  "family": "felucca"
  },
  {
   "id": "sloop-majnikool",
@@ -2337,7 +2516,8 @@
   "added": null,
   "description": "SLOOP 2.4 with up to twelve DX7 voice banks, kept and named in the editor, presets by kind. Test builds: back up first.",
   "kind": "groove",
-  "installs": 233
+  "installs": 233,
+  "family": "felucca"
  },
  {
   "id": "sloop-renebohne",
@@ -2350,7 +2530,8 @@
   "added": null,
   "description": "SLOOP with a visual four-operator FM engine after Floyd Steinberg's 4-OP idea: an ADSR per operator, seven pages, a live oscilloscope that draws the envelopes as you play.",
   "kind": "synth",
-  "installs": 132
+  "installs": 132,
+  "family": "felucca"
  },
  {
   "id": "sloop-dub",
@@ -2363,7 +2544,8 @@
   "added": "2026-11-19",
   "description": "a four-band isolator with mute bands, a bipolar DJ filter, per-track echo throws, a tape echo and a siren voice. The bank: 180 genre presets, 38 kits and all 75 riddims of the Riddim Collection grid (",
   "kind": "groove",
-  "installs": 444
+  "installs": 444,
+  "family": "felucca"
  },
  {
   "id": "dxsloop",
@@ -2376,7 +2558,8 @@
   "added": "",
   "description": "SLOOP's live workflow with Dexed's DX7 engine and 128 steps a track: six operators, 32 algorithms, your own .syx banks, every voice edited on the FM-1, FM drums you program.",
   "kind": "groove",
-  "installs": 685
+  "installs": 685,
+  "family": "felucca"
  },
  {
   "id": "smileyface",
@@ -2389,7 +2572,8 @@
   "added": "",
   "description": "You're making acid, baby! Smash that LFO button until you hear something you like, and then twist those knobs! Now with 100% more FX! A truly trippy experience! Built on Chipbox.",
   "kind": "synth",
-  "installs": 265
+  "installs": 265,
+  "family": "dinghy"
  },
  {
   "id": "spampy-0-0-r949",
@@ -2402,7 +2586,8 @@
   "added": "",
   "description": "SPAMPY 1.1: five-track synthwave FM-1 firmware with 170 synth presets, 44 drum kits including KAVINSKY, scenes, effects, 10 synthwave/atmospheric arpeggiators, extended envelope controls, corrected MI",
   "kind": "groove",
-  "installs": 1961
+  "installs": 1961,
+  "family": "felucca"
  },
  {
   "id": "spellbox",
@@ -2415,7 +2600,8 @@
   "added": null,
   "description": "SPELLBOX turns the FM-1 into a talking spelling toy after the 1978 Speak & Spell: an 8-character fluorescent display, a 10-pole LPC voice at 8 kHz through an 8-bit DAC, and the SPELL, LETTER, SAY IT",
   "kind": "synth",
-  "installs": 49
+  "installs": 49,
+  "family": "felucca"
  },
  {
   "id": "splitmilk",
@@ -2428,7 +2614,8 @@
   "added": "2026-11-14",
   "description": "SPLITMILK is a performance-focused firmware that separates the keyboard into two independent instruments, with chords, arpeggiators, effects and an adjustable split. Play both instruments live over bu",
   "kind": "synth",
-  "installs": 18
+  "installs": 18,
+  "family": "dinghy"
  },
  {
   "id": "stardistroyer",
@@ -2441,7 +2628,8 @@
   "added": "2026-12-04",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "dinghy"
  },
  {
   "id": "switchblade",
@@ -2454,7 +2642,8 @@
   "added": "2026-12-10",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "sy1",
@@ -2467,7 +2656,8 @@
   "added": "2026-11-18",
   "description": "A clone of the legendary Synth1 VST. One synth, bitimbral or quad-timbral, with the sounds split left and right for devices like the Circuit Tracks. 256 sounds on the device, 3,000+ in the Patch Manag",
   "kind": "synth",
-  "installs": 13
+  "installs": 13,
+  "family": "fm1base"
  },
  {
   "id": "tastywaves",
@@ -2480,7 +2670,8 @@
   "added": null,
   "description": "A 12-voice wavetable synth: two oscillators a voice, a resonant filter, two envelopes, an LFO, four effects, an arpeggiator and two step sequencers for chords and counterpoint; load your own Serum, Wa",
   "kind": "synth",
-  "installs": 54
+  "installs": 54,
+  "family": "dinghy"
  },
  {
   "id": "tessera",
@@ -2493,7 +2684,8 @@
   "added": "",
   "description": "Composing through systems on the FM-1. Thirteen generators, your own steps, or a phrase you play on the keys make parts that follow, answer and share one harmony. Sections, entries and a shape for the",
   "kind": "groove",
-  "installs": 555
+  "installs": 555,
+  "family": "felucca"
  },
  {
   "id": "tonitor",
@@ -2506,7 +2698,8 @@
   "added": "",
   "description": "Six tracks for live ambient and experimental music: three synth engines, patches generated by algorithm, free-length loops with up to ten overdubs each, a granulator, filters and a lush reverb.",
   "kind": "synth",
-  "installs": 1861
+  "installs": 1861,
+  "family": "felucca"
  },
  {
   "id": "tono",
@@ -2519,7 +2712,8 @@
   "added": "2026-12-04",
   "description": "Turn the FM-1 into a four-layer ambient instrument. Tap in a drum pattern, let the pad and drone evolve in Auto, or catch a bass phrase and edit its notes while the other layers play.",
   "kind": "synth",
-  "installs": 7
+  "installs": 7,
+  "family": "felucca"
  },
  {
   "id": "trumpagotchi",
@@ -2532,7 +2726,8 @@
   "added": "2026-11-19",
   "description": "An unofficial parody virtual pet with a playable pentatonic keyboard. Feed, praise, clean up after and rest the pet. When he's happy, he joins your playing on bongos.",
   "kind": "other",
-  "installs": 78
+  "installs": 78,
+  "family": "felucca"
  },
  {
   "id": "tuna",
@@ -2545,7 +2740,8 @@
   "added": null,
   "description": "Generative music for the FM-1: it composes as it plays, melody, bass, accompaniment and percussion shaped by music theory out of controlled randomness. Pick a composer or one of 86 genres across eight",
   "kind": "groove",
-  "installs": 227
+  "installs": 227,
+  "family": "felucca"
  },
  {
   "id": "u0u",
@@ -2558,7 +2754,8 @@
   "added": "2026-11-20",
   "description": "A drum machine for the FM-1: 16 steps, 11 synthesized drums, and a step FX engine on the master bus where each effect lands only on the steps you choose. Patterns chain into a song, and it follows you",
   "kind": "drums",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "unholy-union-generative-dro",
@@ -2571,7 +2768,8 @@
   "added": null,
   "description": "Generative ambient and drone: Immaculate Permutation rolls an arrangement in one key, a pad, a sequence and a chord arpeggio under a fourth voice for your hands. Keep a sermon you like, evolve it, or",
   "kind": "synth",
-  "installs": 14
+  "installs": 14,
+  "family": "felucca"
  },
  {
   "id": "valee",
@@ -2584,7 +2782,8 @@
   "added": "2026-11-19",
   "description": "",
   "kind": "other",
-  "installs": 0
+  "installs": 0,
+  "family": "felucca"
  },
  {
   "id": "vector37",
@@ -2597,7 +2796,8 @@
   "added": null,
   "description": "An orbiting overtone synth: four corners of two overtone generators each, a sun on a path and a moon around it decide how much of each you hear; the knobs shape the selected planet. Made for the SMK-3",
   "kind": "synth",
-  "installs": 92
+  "installs": 92,
+  "family": "felucca"
  },
  {
   "id": "vnl",
@@ -2610,7 +2810,8 @@
   "added": "2026-11-19",
   "description": "A generative lo-fi DJ groovebox: endless, complete songs built with music theory, each with its own key, chords, layout and six-part band (drums, bass, accompaniment, lead, pad, texture). Let it play",
   "kind": "groove",
-  "installs": 69
+  "installs": 69,
+  "family": "fm1base"
  },
  {
   "id": "felucca-eli7vh",
@@ -2623,7 +2824,8 @@
   "added": null,
   "description": "Felucca played from an Arturia MiniLab 3: track faders, a DJ filter, momentary effect pads; 32 patches a bank, 12 evolving songs, revoiced 808 and CR78 kits.",
   "kind": "groove",
-  "installs": 229
+  "installs": 229,
+  "family": "felucca"
  },
  {
   "id": "winampfm",
@@ -2636,7 +2838,8 @@
   "added": null,
   "description": "Winamp 2.x on the FM-1, built on SLOOP: your sounds as a playlist, four tracks you record as loops, effects on sliders and a visualizer made of lines. The real firmware plays in a 3D simulator first.",
   "kind": "groove",
-  "installs": 232
+  "installs": 232,
+  "family": "felucca"
  },
  {
   "id": "x0x",
@@ -2649,7 +2852,8 @@
   "added": "",
   "description": "A groovebox: 909 and 808 drums, two 303s with TB-3PO, a breakbeat generator and song mode.",
   "kind": "groove",
-  "installs": 4319
+  "installs": 4319,
+  "family": "felucca"
  },
  {
   "id": "x0x-rmx",
@@ -2662,7 +2866,8 @@
   "added": null,
   "description": "X0X remixed after The Orb: banks and patterns reordered live per voice, Grids MAP and EUCLID drum generation, an extended TB-3PO with 22 scales and a morphing 303 waveform. Built on X0X.",
   "kind": "groove",
-  "installs": 141
+  "installs": 141,
+  "family": "felucca"
  },
  {
   "id": "zen-1",
@@ -2675,6 +2880,7 @@
   "added": null,
   "description": "Ambient as a living window: cherry petals on a river, koi in a pond, fireflies under a real moon, and every movement a note. Set it down and let it play; the keys play along, the knobs shape the scene.",
   "kind": "synth",
-  "installs": 1804
+  "installs": 1804,
+  "family": "felucca"
  }
 ]
