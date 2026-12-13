@@ -98,10 +98,7 @@ const fromPos = (p, x) => {
   const v = p.log ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min);
   return p.step ? Math.round(v / p.step) * p.step : v;
 };
-const fmt = (p, v) => {
-  const s = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
-  return p.unit ? `${s} ${p.unit}` : s;
-};
+const fmt = (p, v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(p.min > 0 && p.min < 0.01 ? 3 : 2));
 
 const controls = {};
 function setParam(key, v, { save = true } = {}) {
@@ -110,7 +107,7 @@ function setParam(key, v, { save = true } = {}) {
   values[key] = v;
   const c = controls[key];
   c.input.value = toPos(p, v);
-  c.out.textContent = fmt(p, v);
+  if (document.activeElement !== c.num) c.num.value = fmt(p, v);
   local?.set_param(p.id, v);
   send({ type: 'param', id: p.id, value: v });
   if (save) localStorage.setItem(STORE, JSON.stringify(values));
@@ -126,16 +123,26 @@ function buildControls() {
       group.innerHTML = `<legend>${p.group}</legend>`;
       root.appendChild(group);
     }
-    const row = document.createElement('label');
+    const row = document.createElement('div');
     row.className = 'param';
     row.title = (p.help ? p.help + '\n' : '') + (p.cc !== undefined ? `MIDI CC ${p.cc}` : '');
     row.innerHTML = `<span class="name">${p.label}${p.cc !== undefined ? ` <small>CC${p.cc}</small>` : ''}</span>
-      <input type="range" min="0" max="1" step="0.001"><output></output>`;
-    const input = row.querySelector('input');
-    const out = row.querySelector('output');
+      <input type="range" min="0" max="1" step="0.001" aria-label="${p.label}">
+      <span class="num"><input type="text" inputmode="decimal" class="value" aria-label="${p.label} value"><small>${p.unit ?? ''}</small></span>`;
+    const input = row.querySelector('input[type=range]');
+    const num = row.querySelector('input.value');
+    // Typed values: apply on Enter / leaving the field; clamp to the range and show the result.
+    const commit = () => {
+      const v = parseFloat(num.value.replace(',', '.'));
+      if (Number.isFinite(v)) setParam(p.key, v);
+      num.value = fmt(p, values[p.key]);
+    };
+    num.addEventListener('change', commit);
+    num.addEventListener('keydown', (e) => { if (e.key === 'Enter') { commit(); num.blur(); } e.stopPropagation(); });
+    num.addEventListener('focus', () => num.select());
     input.addEventListener('input', () => setParam(p.key, fromPos(p, +input.value)));
     input.addEventListener('dblclick', () => setParam(p.key, p.def));
-    controls[p.key] = { input, out };
+    controls[p.key] = { input, num };
     group.appendChild(row);
   }
   for (const p of PARAMS) setParam(p.key, values[p.key], { save: false });
