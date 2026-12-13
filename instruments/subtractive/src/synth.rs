@@ -1,6 +1,6 @@
 //! Subtractive synthesizer.
 //!
-//! Each voice mixes harmonically rich oscillators (band-limited saw and pulse, a square one octave
+//! Each voice mixes oscillators (a pure sine, and harmonically rich band-limited saw and pulse, a square one octave
 //! down, white noise), optionally drives the mix into soft saturation, and sends it through a
 //! resonant state-variable filter (low-, band- or high-pass, 12 or 24 dB/octave). The filter cutoff
 //! is moved by its own ADSR envelope, key tracking, velocity and aftertouch; a second ADSR shapes
@@ -44,8 +44,9 @@ pub enum Param {
     BendRange = 23,
     Reverb = 24,
     Volume = 25,
+    Sine = 26,
 }
-pub const PARAM_COUNT: usize = 26;
+pub const PARAM_COUNT: usize = 27;
 
 /// Default values, indexed by `Param`.
 pub const DEFAULTS: [f32; PARAM_COUNT] = [
@@ -75,6 +76,7 @@ pub const DEFAULTS: [f32; PARAM_COUNT] = [
     2.0,   // pitch bend range, semitones
     0.15,  // reverb mix 0..1
     0.7,   // master volume 0..1
+    0.0,   // sine level
 ];
 
 const MAX_CUTOFF_RATIO: f32 = 0.45; // of the sample rate
@@ -445,6 +447,7 @@ impl Synth {
         let inv_n = 1.0 / n as f32;
 
         let saw_lvl = self.p(Param::Saw).max(0.0);
+        let sine_lvl = self.p(Param::Sine).max(0.0);
         let pulse_lvl = self.p(Param::Pulse).max(0.0);
         let width = self.p(Param::Width).clamp(0.05, 0.95);
         let sub_lvl = self.p(Param::Sub).max(0.0);
@@ -474,7 +477,7 @@ impl Synth {
         let bend = self.bend * self.p(Param::BendRange);
         let channel_pressure = self.channel_pressure;
         // Keep the mix level roughly constant whatever the source levels are.
-        let src_sum = saw_lvl + pulse_lvl + sub_lvl + noise_lvl * 0.7;
+        let src_sum = sine_lvl + saw_lvl + pulse_lvl + sub_lvl + noise_lvl * 0.7;
         let mix_norm = 0.6 / src_sum.max(1.0);
         let drive_gain = 1.0 + 6.0 * drive;
         let drive_comp = 1.0 / (1.0 + 2.0 * drive);
@@ -519,7 +522,8 @@ impl Synth {
                 for c in 0..copies {
                     let t = v.phase[c];
                     let d = inc[c];
-                    x += (saw_lvl * saw(t, d) + pulse_lvl * pulse(t, d, width)) * copy_norm;
+                    let sine = if sine_lvl > 0.0 { sine_lvl * (core::f32::consts::TAU * t).sin() } else { 0.0 };
+                    x += (sine + saw_lvl * saw(t, d) + pulse_lvl * pulse(t, d, width)) * copy_norm;
                     let mut t = t + d;
                     if t >= 1.0 {
                         t -= 1.0;
