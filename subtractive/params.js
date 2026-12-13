@@ -4,6 +4,8 @@
 // `options` makes the control a set of buttons instead of a slider.
 export const PARAMS = [
   // 1 · Oscillators
+  { id: 26, key: 'sine', label: 'Sine', group: 'osc', min: 0, max: 1, def: 0, step: 0.01,
+    help: 'A pure sine: only the fundamental, no harmonics at all. A filter has nothing to remove here, so the filter barely changes it.' },
   { id: 0, key: 'saw', label: 'Saw', group: 'osc', min: 0, max: 1, def: 1, step: 0.01,
     help: 'Sawtooth: every harmonic, the n-th at 1/n. Bright and buzzy.' },
   { id: 1, key: 'pulse', label: 'Pulse', group: 'osc', min: 0, max: 1, def: 0, step: 0.01,
@@ -51,6 +53,7 @@ export const PARAMS = [
 ];
 
 export const PRESETS = {
+  'Pure sine': { saw: 0, sine: 1, envamt: 0, cutoff: 18000, resonance: 0, keytrack: 0, velcut: 0 },
   'Plain saw (start here)': { envamt: 0, cutoff: 18000, resonance: 0, keytrack: 0, velcut: 0 },
   'Basic filtered saw': {},
   'Pluck': { pulse: 0.5, width: 0.3, cutoff: 250, resonance: 0.2, envamt: 5, fdecay: 0.25, fsustain: 0, decay: 0.8, sustain: 0, release: 0.5, reverb: 0.25 },

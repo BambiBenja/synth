@@ -245,11 +245,11 @@ function rawSample(t, drift, noise) {
   const v = values;
   const copies = v.detune > 0 ? [drift / 2, -drift / 2] : [0];
   let x = 0;
-  for (const o of copies) x += (v.saw * sawAt(t + o) + v.pulse * pulseAt(t + o, v.width)) / copies.length;
+  for (const o of copies) x += (v.sine * Math.sin(2 * Math.PI * (t + o)) + v.saw * sawAt(t + o) + v.pulse * pulseAt(t + o, v.width)) / copies.length;
   x += v.sub * pulseAt(t / 2, 0.5);
   x += v.noise * noise;
   if (v.drive > 0) x = (softClip(x * (1 + 6 * v.drive)) / (1 + 2 * v.drive)) * 1.5;
-  const sum = v.saw + v.pulse + v.sub + v.noise * 0.7;
+  const sum = v.sine + v.saw + v.pulse + v.sub + v.noise * 0.7;
   return x / Math.max(sum, 1);
 }
 
@@ -258,7 +258,7 @@ function rawSample(t, drift, noise) {
 let harmCache = { key: '', step: 1, amps: [] };
 function harmonics() {
   const v = values;
-  const key = [v.saw, v.pulse, v.width, v.sub, v.drive].join();
+  const key = [v.sine, v.saw, v.pulse, v.width, v.sub, v.drive].join();
   if (key === harmCache.key) return harmCache;
   const cycles = v.sub > 0 ? 2 : 1;
   const N = 2048, M = 400;
@@ -375,7 +375,7 @@ function drawSpectrum() {
 
   // noise floor
   if (values.noise > 0) {
-    const sum = values.saw + values.pulse + values.sub + values.noise * 0.7;
+    const sum = values.sine + values.saw + values.pulse + values.sub + values.noise * 0.7;
     const nDb = dB(values.noise / Math.max(sum, 1)) - 22 + lvl;
     g.fillStyle = 'rgba(140,140,140,0.18)';
     g.fillRect(left, Y(nDb), right - left, bottom - Y(nDb));
