@@ -1,1 +1,0 @@
-{ "name": "OPN-1", "version": "v2.0.1", "author": "putchdev", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

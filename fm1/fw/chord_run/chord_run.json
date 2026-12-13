@@ -1,1 +1,0 @@
-{ "name": "CHORD RUN", "version": "v2.6", "author": "swtdr34mz (based on Blop by Obsimo)", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

@@ -1,1 +1,0 @@
-{ "name": "Drumlab", "version": "v1.0.0-graduationday", "author": "pbarilla", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

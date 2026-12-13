@@ -1,1 +1,0 @@
-{ "name": "Elixir", "version": "v1.7.1", "author": "Dan Majka", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

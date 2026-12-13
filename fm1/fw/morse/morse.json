@@ -1,1 +1,0 @@
-{ "name": "MORSE", "version": "v0.8", "author": "Da-Wei Lee", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

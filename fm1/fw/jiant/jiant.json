@@ -1,1 +1,0 @@
-{ "name": "JIANT FM", "version": "ports-v0.9.18-preview2", "author": "juanjiant-bit", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }
