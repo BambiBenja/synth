@@ -317,6 +317,7 @@ function onMidi(data) {
   if (isNote && keysCh) {
     const vel = down ? Math.max(0.05, v / 127) : 0;
     if (S.keyMode === 'colour') vibeKey(n - 48 + S.transpose, vel, 'k' + n);
+    else if (S.keyMode === 'shift') fm1Key(n - 48 + S.transpose, vel, 'k' + n);   // C3 = the FM-1's first key (F), every semitone one key up
     else fm1Key(n + S.transpose - FM1_LOW, vel, 'k' + n);
   }
 }
