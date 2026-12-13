@@ -27,5 +27,19 @@ legend { color: var(--dim); padding: 0 0.3rem; font-size: 0.9em; }
 .param small { color: #666; font-size: 0.72em; }
 .param input { width: 100%; accent-color: var(--accent); cursor: pointer; }
 .param output { text-align: right; font-variant-numeric: tabular-nums; color: #ccc; font-size: 0.9em; }
+.padbox { display: flex; gap: 1.2rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.pads { display: grid; grid-template-columns: repeat(4, 64px); grid-auto-rows: 64px; gap: 6px; user-select: none; touch-action: none; }
+.pad { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; background: #1e1e1e; border-radius: 8px; }
+.pad b { font-size: 1.15em; font-weight: 600; }
+.pad small { color: #666; font-size: 0.7em; }
+.pad.sounding { border-color: var(--accent); }
+.pad.down { background: var(--accent); color: #000; }
+.pad.down small { color: #234; }
+.padopts { flex: 1; min-width: 18rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.padopts h2, .padopts h3 { margin: 0; font-size: 1rem; font-weight: 600; }
+.padopts h3 { margin-top: 0.4rem; color: var(--dim); }
+.padopts p { margin: 0; }
+.dim { color: var(--dim); font-size: 0.92em; }
+.monitor { margin: 0; min-height: 6em; max-height: 12em; overflow: auto; background: #161616; border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.6rem; font-size: 0.82em; }
 footer { color: var(--dim); font-size: 0.88em; margin-top: 2rem; }
 @media (max-width: 640px) { .viz { flex-direction: column; } #circle { align-self: center; } }

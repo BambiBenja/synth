@@ -45,8 +45,9 @@ pub enum Param {
     Volume = 14,
     Spin = 15,
     BendRange = 16,
+    Aftertouch = 17,
 }
-pub const PARAM_COUNT: usize = 17;
+pub const PARAM_COUNT: usize = 18;
 
 /// Default values, indexed by `Param`.
 pub const DEFAULTS: [f32; PARAM_COUNT] = [
@@ -67,6 +68,7 @@ pub const DEFAULTS: [f32; PARAM_COUNT] = [
     0.7,   // master volume 0..1
     0.0,   // spin: continuous transposition, semitones per second
     2.0,   // pitch bend range, semitones
+    1.0,   // aftertouch depth: gain = 1 + depth * pressure
 ];
 
 /// Vowel formants (F1, F2, F3) in Hz for a, e, i, o, u.
@@ -236,6 +238,8 @@ struct Voice {
     /// Note-off received while sustain pedal is down.
     sustained: bool,
     held: bool,
+    /// Polyphonic aftertouch 0..1.
+    pressure: f32,
     age: u64,
     /// Seconds since note on (for frequency-dependent damping).
     time: f32,
@@ -252,6 +256,7 @@ impl Voice {
             velocity_gain: 0.0,
             sustained: false,
             held: false,
+            pressure: 0.0,
             age: 0,
             time: 0.0,
             oct: [0; FAMILIES],
@@ -279,6 +284,8 @@ pub struct Synth {
     age: u64,
     sustain_pedal: bool,
     bend: f32,
+    /// Channel pressure 0..1.
+    channel_pressure: f32,
     /// Global continuous transposition from `Spin`, kept in [0, 12).
     spin_offset: f32,
     rng: Rng,
@@ -313,6 +320,7 @@ impl Synth {
             age: 0,
             sustain_pedal: false,
             bend: 0.0,
+            channel_pressure: 0.0,
             spin_offset: 0.0,
             rng: Rng(0x9e37_79b9),
             mono: vec![0.0; BLOCK],
@@ -383,6 +391,7 @@ impl Synth {
         v.velocity_gain = (velocity as f32 / 127.0).powf(1.6);
         v.held = true;
         v.sustained = false;
+        v.pressure = 0.0;
         v.age = self.age;
         v.time = 0.0;
         for k in 0..FAMILIES {
@@ -425,6 +434,20 @@ impl Synth {
         }
     }
 
+    /// Polyphonic aftertouch for one note, 0..1.
+    pub fn poly_pressure(&mut self, note: u8, amount: f32) {
+        for v in self.voices.iter_mut() {
+            if v.stage != Stage::Off && v.note == note {
+                v.pressure = amount.clamp(0.0, 1.0);
+            }
+        }
+    }
+
+    /// Channel pressure (applies to all voices), 0..1.
+    pub fn channel_pressure(&mut self, amount: f32) {
+        self.channel_pressure = amount.clamp(0.0, 1.0);
+    }
+
     /// Pitch bend in -1..1.
     pub fn pitch_bend(&mut self, amount: f32) {
         self.bend = amount.clamp(-1.0, 1.0);
@@ -459,6 +482,8 @@ impl Synth {
         let damping = self.params[Param::Damping as usize].max(0.0);
         let two_pi_over_sr = core::f32::consts::TAU / self.sample_rate;
         let inv_n = 1.0 / n as f32;
+        let at_depth = self.params[Param::Aftertouch as usize].max(0.0);
+        let channel_pressure = self.channel_pressure;
         let pitch_offset = self.voice_pitch(0);
 
         let mono = &mut self.mono[..n];
@@ -490,7 +515,8 @@ impl Synth {
                 Stage::Off => {}
             }
             v.time += dt;
-            let amp = v.level * v.velocity_gain * spectrum.norm;
+            let pressure = v.pressure.max(channel_pressure);
+            let amp = v.level * v.velocity_gain * spectrum.norm * (1.0 + at_depth * pressure);
             let mut loudest = 0.0f32;
 
             for k in 0..FAMILIES {

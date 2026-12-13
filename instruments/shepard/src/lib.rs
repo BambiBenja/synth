@@ -78,6 +78,22 @@ pub extern "C" fn sustain(down: u32) {
     }
 }
 
+/// Polyphonic aftertouch, `amount` 0..127.
+#[unsafe(no_mangle)]
+pub extern "C" fn poly_pressure(note: u32, amount: u32) {
+    if let Some(s) = synth() {
+        s.poly_pressure(note.min(127) as u8, amount.min(127) as f32 / 127.0);
+    }
+}
+
+/// Channel pressure, `amount` 0..127.
+#[unsafe(no_mangle)]
+pub extern "C" fn channel_pressure(amount: u32) {
+    if let Some(s) = synth() {
+        s.channel_pressure(amount.min(127) as f32 / 127.0);
+    }
+}
+
 /// Pitch bend in -1..1.
 #[unsafe(no_mangle)]
 pub extern "C" fn pitch_bend(amount: f32) {
