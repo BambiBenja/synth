@@ -1,0 +1,1 @@
+{ "name": "Scintilla", "version": "v0.3.2", "author": "Joakim Eriksson", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

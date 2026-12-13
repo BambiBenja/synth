@@ -1,0 +1,1 @@
+{ "name": "FM1-GM", "version": "v1.2.0", "author": "jartificer", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

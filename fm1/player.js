@@ -163,7 +163,70 @@ function paint(pic) {
 setInterval(() => { if (node && !document.hidden) post({ t: 'draw' }); }, 66);
 $('vol').oninput = () => { if (gain) gain.gain.value = +$('vol').value; showVolume(); };
 $('start').onclick = () => start().catch((e) => status(String(e.message || e), true));
-$('fw').onchange = () => { drawSettings(); loadHelp(); if (node) $('start').click(); };
+$('fw').onchange = () => { $('pickname').textContent = library.find((f) => f.id === fwId()).name; drawSettings(); loadHelp(); if (node) $('start').click(); };
+
+// ---------------------------------------------------------------- firmware picker: search, kinds, sorting
+const KINDS = ['all', ...[...new Set(library.map((f) => f.kind || 'other'))].sort()];
+let kind = 'all', shown = [], sel = 0;
+const norm = (t) => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function pickerList() {
+  const words = norm($('q').value).split(/\s+/).filter(Boolean);
+  shown = library.filter((f) => (kind === 'all' || f.kind === kind)
+    && words.every((w) => norm(`${f.name} ${f.author} ${f.description} ${f.kind}`).includes(w)));
+  const by = $('sort').value;
+  shown.sort(by === 'az' ? (a, b) => a.name.localeCompare(b.name) : by === 'new' ? (a, b) => (b.added || '').localeCompare(a.added || '')
+    : (a, b) => (b.installs || 0) - (a.installs || 0));
+  if (words.length) {   // a name match first
+    const q = words.join(' ');
+    shown.sort((a, b) => (norm(b.name).startsWith(q) - norm(a.name).startsWith(q)) || (norm(b.name).includes(q) - norm(a.name).includes(q)));
+  }
+  sel = Math.min(sel, Math.max(0, shown.length - 1));
+  $('pcount').textContent = `${shown.length} of ${library.length} firmwares · Enter starts the highlighted one`;
+  const list = $('plist'); list.innerHTML = '';
+  shown.forEach((f, i) => {
+    const t = document.createElement('button');
+    t.className = 'tile' + (i === sel ? ' sel' : '') + (f.id === fwId() ? ' cur' : '');
+    t.innerHTML = '<b></b><span class="by"></span><div class="d"></div>';
+    t.children[0].textContent = f.name;
+    t.children[1].textContent = `${f.author} · ${f.kind}${f.installs ? ` · ${f.installs} installs` : ''}`;
+    t.children[2].textContent = f.description || '';
+    t.onclick = () => choose(f.id);
+    list.append(t);
+  });
+}
+function drawKinds() {
+  const box = $('kinds'); box.innerHTML = '';
+  for (const k of KINDS) {
+    const b = document.createElement('button');
+    b.textContent = k; b.className = k === kind ? 'on' : '';
+    b.onclick = () => { kind = k; sel = 0; drawKinds(); pickerList(); };
+    box.append(b);
+  }
+}
+function openPicker() { $('picker').showModal(); $('q').select(); drawKinds(); pickerList(); }
+function choose(id) {
+  $('picker').close();
+  $('fw').value = id; localStorage.setItem('fm1.fw', id);
+  $('fw').onchange();
+  if (!node) $('start').click();
+}
+$('pick').onclick = openPicker;
+$('pclose').onclick = () => $('picker').close();
+$('q').oninput = () => { sel = 0; pickerList(); };
+$('sort').onchange = pickerList;
+$('q').onkeydown = (e) => {
+  const cols = Math.max(1, Math.round($('plist').clientWidth / 240));
+  const mv = { ArrowDown: cols, ArrowUp: -cols, ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (mv && (e.key.startsWith('ArrowU') || e.key.startsWith('ArrowD') || !$('q').value)) {
+    e.preventDefault(); sel = Math.max(0, Math.min(shown.length - 1, sel + mv)); pickerList();
+    $('plist').children[sel]?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && shown[sel]) choose(shown[sel].id);
+};
+$('picker').onclick = (e) => { if (e.target === $('picker')) $('picker').close(); };   // a click on the backdrop
+document.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !$('picker').open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); openPicker(); }
+});
+$('pickname').textContent = library.find((f) => f.id === fwId()).name;
 async function loadHelp() {   // the firmware's own README, from its source
   const f = library.find((x) => x.id === fwId());
   const r = await fetch(`fw/${f.id}/help.md`).catch(() => null);

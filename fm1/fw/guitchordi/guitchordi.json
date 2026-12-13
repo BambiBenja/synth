@@ -1,0 +1,1 @@
+{ "name": "GuitChordi", "version": "v0.1.0-beta.1", "author": "Stoogs", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

@@ -1,0 +1,1 @@
+{ "name": "fmel-1", "version": "fm1", "author": "Javoo97", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

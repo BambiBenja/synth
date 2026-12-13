@@ -1,0 +1,1 @@
+{ "name": "JT-80x0", "version": "v3.3.1", "author": "Kris (bk40-home)", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

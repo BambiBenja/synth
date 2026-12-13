@@ -1,0 +1,1 @@
+{ "name": "ANDROMEDA", "version": "v1.8.2-an2-r5", "author": "Polaris Sound Lab", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

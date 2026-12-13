@@ -1,0 +1,1 @@
+{ "name": "Cut-A-Dor", "version": "v1.2.1", "author": "Kid Bunka", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

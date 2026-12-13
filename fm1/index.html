@@ -37,6 +37,20 @@
   .fkey.off { opacity: 0.3; }
   .extra { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 0.85rem; }
   .extra button { font-size: 0.8rem; }
+  #pick { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  dialog#picker { width: min(1100px, 94vw); height: min(86vh, 900px); background: #161618; color: var(--fg); border: 1px solid #444; border-radius: 12px; padding: 0.8rem; display: none; flex-direction: column; gap: 0.5rem; }
+  dialog#picker[open] { display: flex; }
+  dialog#picker::backdrop { background: rgba(0, 0, 0, 0.6); }
+  .phead { display: flex; gap: 0.5rem; }
+  .phead input { flex: 1; font-size: 1.05rem; padding: 0.4em 0.6em; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .kinds button { font-size: 0.8rem; border-radius: 999px; }
+  .plist { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.45rem; align-content: start; }
+  .tile { text-align: left; background: #1f1f22; border: 1px solid #333; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; font: inherit; color: inherit; }
+  .tile:hover, .tile.sel { border-color: var(--accent); }
+  .tile.cur { border-color: var(--on); }
+  .tile b { display: block; } .tile .by { color: var(--dim); font-size: 0.8rem; }
+  .tile .d { font-size: 0.8rem; color: #bbb; margin-top: 0.2rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   #help { margin-top: 0.8rem; max-height: 60vh; overflow: auto; background: #161618; border: 1px solid var(--line); border-radius: 8px; padding: 0 0.9rem; font-size: 0.9rem; }
   #help h1 { font-size: 1.15rem; } #help h2 { font-size: 1.05rem; } #help h3, #help h4 { font-size: 0.95rem; }
   #help code { background: #222; padding: 0 0.25em; border-radius: 3px; }
@@ -59,7 +73,8 @@
 <body>
 <h1>FM-1 player</h1>
 <div class="bar">
-  <select id="fw"></select>
+  <select id="fw" hidden></select>
+  <button id="pick" title="Choose a firmware (F)">Firmware: <b id="pickname">…</b> ▾</button>
   <button id="start">Switch on</button>
   <label>MIDI input <select id="midiin"></select></label>
   <span id="midistatus" class="dim"></span>
@@ -122,6 +137,17 @@
     <div id="log"></div>
   </div>
 </div>
+
+<dialog id="picker">
+  <div class="phead">
+    <input id="q" type="search" placeholder="Search name, author or description …" autocomplete="off">
+    <select id="sort"><option value="pop">most installed</option><option value="az">A–Z</option><option value="new">newest</option></select>
+    <button id="pclose" aria-label="Close">✕</button>
+  </div>
+  <div id="kinds" class="kinds"></div>
+  <div id="pcount" class="dim"></div>
+  <div id="plist" class="plist"></div>
+</dialog>
 
 <script type="module" src="player.js"></script>
 </body>

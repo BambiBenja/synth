@@ -1,0 +1,1 @@
+{ "name": "Quartet", "version": "v2.1", "author": "MammothCheese", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }

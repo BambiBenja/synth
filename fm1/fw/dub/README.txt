@@ -1,0 +1,12 @@
+DUB-1 v1.5.0 by sbegueria – GPL-3.0
+Converted for VIBE FM by the FM-1 → VIBE converter (thefirmwarehub.com). The firmware itself is unchanged.
+
+Browser:  vibe emulator → "Load your own .wasm" → dub.wasm
+Plugin:   copy dub.wasm and dub.json into the VIBE FM Plugin's firmware folder:
+          macOS   ~/Library/Application Support/VIBE FM/Firmware
+          Windows %APPDATA%\VIBE FM\Firmware
+          Linux   ~/.local/share/VIBE FM/Firmware
+VIBE:     dub.wasm + dub.vibe.aot (+ dub.json) onto the device's firmware folder
+
+Source: SOURCE.tar.gz (complete corresponding source, as the licence asks).
+
