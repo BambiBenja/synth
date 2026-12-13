@@ -1,0 +1,11 @@
+[package]
+name = "shepard"
+version = "0.1.0"
+edition = "2024"
+description = "Polyphonic Shepard-tone instrument (octave families under a fixed spectral envelope)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fundsp = { workspace = true }

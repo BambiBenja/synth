@@ -1,0 +1,44 @@
+# synth
+
+Browser instruments written in Rust with [FunDSP](https://github.com/SamiPerttu/fundsp), compiled to
+WebAssembly, run in an AudioWorklet and played over WebMIDI. Live at <https://synth.benja.at>.
+
+## Layout
+
+```
+Cargo.toml              workspace: every crate in instruments/* is a member
+instruments/<name>/     one crate per instrument
+  src/                  Rust DSP, exported to wasm through a tiny C ABI (no wasm-bindgen)
+  web/                  page, AudioWorklet processor and UI for that instrument
+shared/web/             JS shared by all instruments (WebMIDI, computer/on-screen keyboard)
+site/                   root index page and the WebMIDI test page
+build.sh                builds all instruments and assembles dist/
+deploy.sh               builds from a clean main and pushes dist/ to the gh-pages branch
+```
+
+The `gh-pages` branch only holds built output (plus `CNAME` and `.nojekyll`). Each instrument is served from
+its own folder, e.g. `/shepard/`. Every gh-pages commit names the main commit it was built from.
+
+## Building
+
+Needs Rust with the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`).
+
+```sh
+cargo test --workspace     # native unit tests
+./build.sh                 # -> dist/
+python3 -m http.server -d dist 8000   # then open http://localhost:8000/shepard/
+./deploy.sh                # publish to gh-pages (main must be committed)
+```
+
+## Adding an instrument
+
+Create `instruments/<name>/` with a `cdylib` crate named `<name>` and a `web/` folder whose `index.html`
+loads `<name>.wasm`; `build.sh` picks it up automatically. Add a link to `site/index.html`.
+
+## Instruments
+
+- **shepard**: Shepard-tone instrument. Each note is a set of sine partials in every audible octave, with
+  amplitudes from a fixed curve over log-frequency, so a note and its octave are the same sound and transposition
+  is cyclic. Extra octave families at the pure fifth, major third and natural seventh, vowel formants,
+  loudness compensation, ADSR, frequency-dependent damping and continuous "spin" (Risset glissando).
+  Controls are on the page and on MIDI CCs (shown next to each control).

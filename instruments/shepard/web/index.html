@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shepard – synth.benja.at</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><a href="../">synth</a> / Shepard</h1>
+  <p class="intro">Every note is a stack of sine partials, one in each octave from 20&nbsp;Hz to 20&nbsp;kHz, shaped by a
+    <em>fixed</em> curve over frequency. So C and the next C are the same sound, and transposing rotates around a circle.
+    Extra families at pure fifths, thirds and sevenths add colour without breaking that. Hover a control for details.</p>
+</header>
+
+<section class="bar">
+  <button id="start" class="primary">Start audio + MIDI</button>
+  <label>MIDI input <select id="midi-input"><option value="all">All inputs</option></select></label>
+  <label>Preset <select id="preset"><option value="">choose…</option></select></label>
+  <button id="reset">Reset</button>
+  <button id="panic">All notes off</button>
+  <span class="voices">voices: <b id="voices">0</b></span>
+</section>
+<p id="status"></p>
+<p id="midi-status"></p>
+
+<section class="viz">
+  <canvas id="spectrum"></canvas>
+  <canvas id="circle"></canvas>
+</section>
+
+<section id="keys" class="keys"></section>
+
+<section id="controls" class="controls"></section>
+
+<footer>
+  <p>CC numbers are shown next to each control; CC64 is sustain, pitch bend works, CC120/123 stop all notes.
+    Source: <a href="https://github.com/BambiBenja/synth/tree/main/instruments/shepard">instruments/shepard</a> (Rust + FunDSP, compiled to WebAssembly).</p>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
