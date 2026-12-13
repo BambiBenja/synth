@@ -14,7 +14,7 @@ const saveSettings = () => localStorage.setItem(SETTINGS, JSON.stringify(setting
 const counts = new Map();    // note -> number of keys/pads holding it
 const sustained = new Set(); // released while the pedal is down
 let pedal = false;
-let node = null, ctx = null, analyser = null, scopeBuf = null;
+let node = null, ctx = null, analyser = null, scopeBuf = null, specBuf = null;
 // What the engine reports about its newest voice (about 60 times a second).
 const engine = { voices: 0, note: -1, cutoff: 0, fenv: 0, aenv: 0 };
 // Most recent note, for the dots on the envelope plots: { note, on, off } in seconds.
@@ -40,8 +40,10 @@ async function start() {
   node = new AudioWorkletNode(ctx, 'subtractive', { numberOfInputs: 0, outputChannelCount: [2] });
   node.connect(ctx.destination);
   analyser = ctx.createAnalyser();
-  analyser.fftSize = 4096;
+  analyser.fftSize = 8192;
+  analyser.smoothingTimeConstant = 0.6;
   scopeBuf = new Float32Array(analyser.fftSize);
+  specBuf = new Float32Array(analyser.frequencyBinCount);
   node.connect(analyser);
   node.port.onmessage = (e) => {
     const m = e.data;
@@ -106,6 +108,14 @@ const fromPos = (p, x) => {
 const fmt = (p, v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(p.min > 0 && p.min < 0.01 ? 3 : 2));
 
 const controls = {};
+const ccsOf = (p) => [p.knob, p.cc, p.cc2].filter((c) => c !== undefined);
+const ccText = (p) => {
+  const parts = [];
+  if (p.knob !== undefined) parts.push(`Knob ${p.knob - 19} (CC ${p.knob})`);
+  const other = [p.cc, p.cc2].filter((c) => c !== undefined);
+  if (other.length) parts.push(`MIDI CC ${other.join(' and ')}`);
+  return parts.join(' · ');
+};
 function setParam(key, v, { save = true } = {}) {
   const p = PARAMS.find((q) => q.key === key);
   v = Math.min(p.max, Math.max(p.min, v));
@@ -120,7 +130,7 @@ function buildControls() {
   for (const p of PARAMS) {
     const root = $('ctl-' + p.group);
     const row = document.createElement('div');
-    row.title = (p.help ? p.help + '\n' : '') + (p.cc !== undefined ? `MIDI CC ${p.cc}${p.cc2 !== undefined ? ` and CC ${p.cc2}` : ''}` : '');
+    row.title = (p.help ? p.help + '\n' : '') + ccText(p);
     if (p.options) {
       row.className = 'choice';
       row.innerHTML = `<span class="name">${p.label}</span><span class="opts"></span>`;
@@ -134,7 +144,7 @@ function buildControls() {
       controls[p.key] = { show: (v) => buttons.forEach((b, i) => b.classList.toggle('on', i === v)) };
     } else {
       row.className = 'param';
-      row.innerHTML = `<span class="name">${p.label}${p.cc !== undefined ? ` <small>CC${p.cc}</small>` : ''}</span>
+      row.innerHTML = `<span class="name">${p.label}${p.knob !== undefined ? ` <small class="knob">knob ${p.knob - 19}</small>` : p.cc !== undefined ? ` <small>CC${p.cc}</small>` : ''}</span>
         <input type="range" min="0" max="1" step="0.001" aria-label="${p.label}">
         <span class="num"><input type="text" inputmode="decimal" class="value" aria-label="${p.label} value"><small>${p.unit ?? ''}</small></span>`;
       const input = row.querySelector('input[type=range]');
@@ -190,10 +200,7 @@ function buildPadOptions() {
 }
 
 const CC_TO_PARAM = {};
-for (const p of PARAMS) {
-  if (p.cc !== undefined) CC_TO_PARAM[p.cc] = p;
-  if (p.cc2 !== undefined) CC_TO_PARAM[p.cc2] = p;
-}
+for (const p of PARAMS) for (const c of ccsOf(p)) CC_TO_PARAM[c] = p;
 function onMidi(data) {
   const ev = parseMidi(data);
   if (!ev) return;
@@ -546,6 +553,71 @@ function drawScope() {
   g.fillText(`zoomed to fit (×${scale.toFixed(1)})`, 8, 14);
 }
 
+// 4 · live spectrum of the output. The analyser's dB are shifted so a full-scale sine reads 0 dB
+// (Web Audio uses a Blackman window: a sine of amplitude A shows up at about 20·log10(A) − 13.5 dB).
+const OUT_TOP = 0, OUT_BOT = -100, WINDOW_DB = 13.5;
+function drawOutSpectrum() {
+  const { g, w, h } = canvas2d('outspec');
+  const left = 34, right = w - 8, top = 8, bottom = h - 18;
+  const X = (hz) => left + ((Math.log2(hz) - Math.log2(F_LO)) / (Math.log2(F_HI) - Math.log2(F_LO))) * (right - left);
+  const Y = (db) => top + ((OUT_TOP - Math.max(OUT_BOT, Math.min(OUT_TOP, db))) / (OUT_TOP - OUT_BOT)) * (bottom - top);
+  g.strokeStyle = '#252525'; g.fillStyle = '#666'; g.textAlign = 'center';
+  for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
+    g.beginPath(); g.moveTo(X(f), top); g.lineTo(X(f), bottom); g.stroke();
+    g.fillText(f >= 1000 ? `${f / 1000}k` : `${f}`, X(f), h - 5);
+  }
+  g.textAlign = 'right';
+  for (const db of [0, -20, -40, -60, -80, -100]) {
+    g.beginPath(); g.moveTo(left, Y(db)); g.lineTo(right, Y(db)); g.stroke();
+    g.fillText(`${db}`, left - 4, Y(db) + 4);
+  }
+  g.textAlign = 'left';
+  g.fillText('Hz', right - 14, h - 5);
+  g.save(); g.translate(10, top + 4); g.rotate(Math.PI / 2); g.fillText('dB', 0, 0); g.restore();
+  if (!analyser) {
+    g.fillStyle = '#777';
+    g.fillText('press Start (or play a note) to see the real output', left + 6, top + 12);
+    return;
+  }
+  analyser.getFloatFrequencyData(specBuf);
+  const binHz = ctx.sampleRate / analyser.fftSize;
+  const db = (i) => specBuf[i] + WINDOW_DB;
+  // full spectrum as a grey line (max over the bins that share a pixel column)
+  g.beginPath();
+  let started = false;
+  for (let x = left; x <= right; x++) {
+    const f1 = Math.pow(2, Math.log2(F_LO) + ((x - left) / (right - left)) * (Math.log2(F_HI) - Math.log2(F_LO)));
+    const f2 = Math.pow(2, Math.log2(F_LO) + ((x + 1 - left) / (right - left)) * (Math.log2(F_HI) - Math.log2(F_LO)));
+    const i1 = Math.max(1, Math.floor(f1 / binHz)), i2 = Math.max(i1, Math.min(specBuf.length - 1, Math.floor(f2 / binHz)));
+    let v = -Infinity;
+    for (let i = i1; i <= i2; i++) v = Math.max(v, db(i));
+    const y = Y(v);
+    started ? g.lineTo(x, y) : g.moveTo(x, y);
+    started = true;
+  }
+  g.strokeStyle = 'rgba(150,150,150,0.6)';
+  g.lineWidth = 1;
+  g.stroke();
+  // harmonics of the newest note: the strongest bin near each multiple of its frequency
+  const playing = engine.note >= 0;
+  if (playing) {
+    const f0 = noteHz(engine.note) * (values.sub > 0 ? 0.5 : 1);
+    g.lineWidth = 2;
+    g.strokeStyle = ACCENT;
+    for (let m = 1; m * f0 < Math.min(F_HI, ctx.sampleRate / 2); m++) {
+      const c = Math.round((m * f0) / binHz);
+      let v = -Infinity;
+      for (let i = Math.max(1, c - 2); i <= Math.min(specBuf.length - 1, c + 2); i++) v = Math.max(v, db(i));
+      if (v < OUT_BOT + 3) continue;
+      const x = X(m * f0);
+      g.beginPath(); g.moveTo(x, bottom); g.lineTo(x, Y(v)); g.stroke();
+    }
+    g.lineWidth = 1;
+  }
+  g.fillStyle = '#aaa';
+  g.fillText(playing ? `note ${noteName(engine.note)}${Math.floor(engine.note / 12) - 1}, measured live` : 'play a note', left + 6, top + 12);
+}
+
 function frame() {
   drawWave();
   drawSpectrum();
@@ -553,6 +625,7 @@ function frame() {
     `peak: cutoff ${values.envamt >= 0 ? '+' : ''}${values.envamt.toFixed(1)} oct`);
   drawEnvelope('aenv', values.attack, values.decay, values.sustain, values.release, 'loudness over time');
   drawScope();
+  drawOutSpectrum();
   requestAnimationFrame(frame);
 }
 
