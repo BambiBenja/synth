@@ -1,0 +1,11 @@
+[package]
+name = "subtractive"
+version = "0.1.0"
+edition = "2024"
+description = "Polyphonic subtractive synth: saw, pulse, sub and noise into a resonant state-variable filter"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fundsp = { workspace = true }

@@ -1,0 +1,51 @@
+:root { color-scheme: dark; --bg: #111; --fg: #e8e8e8; --dim: #888; --line: #2c2c2c; --accent: #7cc4ff; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 70rem; padding: 1rem 1.2rem 3rem; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.45; }
+a { color: var(--accent); }
+h1 { font-weight: 600; margin: 0.3rem 0; }
+h1 a { color: var(--dim); text-decoration: none; }
+.intro { color: #bbb; max-width: 48rem; margin-top: 0.2rem; }
+button, select { font: inherit; padding: 0.35em 0.8em; border-radius: 5px; border: 1px solid #555; background: #222; color: var(--fg); cursor: pointer; }
+button.primary { background: #1d3b55; border-color: var(--accent); }
+button:disabled { opacity: 0.7; cursor: default; }
+.bar { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 1rem 0 0.4rem; }
+.voices { color: var(--dim); margin-left: auto; }
+#status, #midi-status { margin: 0.2rem 0; min-height: 1.2em; font-size: 0.92em; }
+.keys { display: flex; gap: 3px; margin: 0.6rem 0 1rem; user-select: none; touch-action: none; }
+.key { flex: 1; height: 90px; padding: 4px 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: #ddd; color: #222; border: 1px solid #999; border-radius: 0 0 5px 5px; }
+.key.black { background: #2a2a2a; color: #ccc; height: 70px; border-color: #444; }
+.key.down { background: var(--accent); color: #000; }
+.key kbd { font-size: 0.7em; opacity: 0.6; font-family: inherit; }
+.param { display: grid; grid-template-columns: 8.5rem 1fr 6.4rem; gap: 0.5rem; align-items: center; padding: 0.15rem 0; cursor: help; }
+.param small { color: #666; font-size: 0.72em; }
+.param input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.param .num { display: flex; align-items: center; gap: 0.25rem; justify-content: flex-end; }
+.param .num input { width: 4.2rem; padding: 0.1rem 0.3rem; font: inherit; font-size: 0.9em; text-align: right; font-variant-numeric: tabular-nums;
+  background: #1b1b1b; color: #ddd; border: 1px solid #3a3a3a; border-radius: 4px; -moz-appearance: textfield; }
+.param .num input::-webkit-inner-spin-button, .param .num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.param .num input:focus { border-color: var(--accent); outline: none; }
+.param .num small { color: #777; font-size: 0.75em; width: 1.9rem; }
+.dim { color: var(--dim); font-size: 0.92em; }
+footer { color: var(--dim); font-size: 0.88em; margin-top: 2rem; }
+.stage { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 1rem 0.9rem; background: #141414; }
+.stage h2 { margin: 0.1rem 0 0.6rem; font-size: 1.15rem; font-weight: 600; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.stage h2 small, .stage h3 small { color: var(--dim); font-weight: 400; font-size: 0.8em; }
+.stage h3 { margin: 0.2rem 0 0.4rem; font-size: 1rem; font-weight: 600; }
+.stage h2 .num { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #1d3b55; color: var(--accent); font-size: 0.9em; }
+.arrow { text-align: center; color: var(--dim); margin: 0.35rem 0; font-size: 0.92em; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0.6rem 1.4rem; align-items: start; }
+.ctl { display: flex; flex-direction: column; gap: 0.1rem; }
+.ctl label { display: flex; gap: 0.5rem; align-items: center; margin: 0.15rem 0; }
+figure { margin: 0; }
+figure.wide { margin-bottom: 0.6rem; }
+figcaption { color: var(--dim); font-size: 0.86em; margin-top: 0.3rem; }
+.k-before { color: #aaa; } .k-after { color: var(--accent); }
+canvas { display: block; width: 100%; background: #161616; border: 1px solid var(--line); border-radius: 6px; }
+#wave { height: 170px; }
+#spectrum { height: 260px; }
+#scope { height: 190px; }
+canvas.env { height: 150px; margin-top: 0.4rem; }
+.choice { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem; align-items: center; padding: 0.15rem 0; cursor: help; }
+.choice .opts { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.choice button { padding: 0.15em 0.6em; font-size: 0.9em; }
+.choice button.on { background: #1d3b55; border-color: var(--accent); color: var(--accent); }
