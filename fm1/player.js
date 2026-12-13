@@ -1,7 +1,7 @@
 // FM-1 player: page side. Loads a converted FM-1 firmware into worklet.js, shows its screen, and turns MIDI from a
 // controller into presses of the FM-1's own keys, buttons and encoders (or hands it to the firmware as MIDI).
-import { setupMidi } from '../shared/midi.js';
-import { renderMarkdown } from './help.js';
+import { setupMidi } from '../shared/midi.js?v=ae6251e';
+import { renderMarkdown } from './help.js?v=ae6251e';
 
 const $ = (id) => document.getElementById(id);
 const EV = { PAD: 1, KEY: 2, BUTTON: 3, ENCODER: 4, MIDI: 5 };
@@ -118,7 +118,7 @@ async function start() {
   const u = new URL(location.href); u.searchParams.set('fw', id); history.replaceState(null, '', u);
   if (!ctx) {
     ctx = new AudioContext({ latencyHint: 'interactive' });
-    await ctx.audioWorklet.addModule('worklet.js');
+    await ctx.audioWorklet.addModule('worklet.js?v=ae6251e');
     gain = ctx.createGain();
     gain.gain.value = +$('vol').value;
     gain.connect(ctx.destination);
