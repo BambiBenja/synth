@@ -1,0 +1,269 @@
+import { PARAMS, PRESETS, FAMILY_OFFSETS } from './params.js';
+import { setupMidi, parseMidi } from '../shared/midi.js';
+import { setupKeyboard, noteName } from '../shared/keyboard.js';
+
+const $ = (id) => document.getElementById(id);
+const STORE = 'synth.shepard.params';
+const FAMILY_COLORS = ['#7cc4ff', '#ffb35c', '#9be38a', '#e58ad9'];
+
+// ---- state -------------------------------------------------------------
+const values = Object.fromEntries(PARAMS.map((p) => [p.key, p.def]));
+Object.assign(values, JSON.parse(localStorage.getItem(STORE) || '{}'));
+const held = new Set();      // keys physically down
+const sustained = new Set(); // released while the pedal is down
+let pedal = false;
+let bend = 0;
+let spinOffset = 0;
+let node = null;             // AudioWorkletNode
+let ctx = null;
+let local = null;            // main-thread wasm instance, used only to draw the curve
+
+const send = (msg) => node?.port.postMessage(msg);
+
+// ---- wasm --------------------------------------------------------------
+const wasmBytes = fetch('shepard.wasm').then((r) => {
+  if (!r.ok) throw new Error('could not load shepard.wasm');
+  return r.arrayBuffer();
+});
+wasmBytes.then(async (bytes) => {
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  local = instance.exports;
+  local.init(48000);
+  for (const p of PARAMS) local.set_param(p.id, values[p.key]);
+}).catch((e) => setStatus(String(e), false));
+
+async function start() {
+  ctx = new AudioContext({ latencyHint: 'interactive' });
+  await ctx.audioWorklet.addModule('worklet.js');
+  node = new AudioWorkletNode(ctx, 'shepard', { numberOfInputs: 0, outputChannelCount: [2] });
+  node.connect(ctx.destination);
+  node.port.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === 'voices') $('voices').textContent = m.count;
+    if (m.type === 'ready') setStatus('Audio running. Play your MIDI keyboard, the keys below, or A W S E D F T G Y H U J K.', true);
+    if (m.type === 'error') setStatus('Audio engine failed: ' + m.message, false);
+  };
+  const bytes = await wasmBytes;
+  node.port.postMessage({ type: 'wasm', bytes: bytes.slice(0) });
+  for (const p of PARAMS) send({ type: 'param', id: p.id, value: values[p.key] });
+  await ctx.resume();
+  $('start').textContent = 'Audio on';
+  $('start').disabled = true;
+}
+
+function setStatus(text, ok) {
+  $('status').textContent = text;
+  $('status').className = ok ? 'ok' : 'err';
+}
+
+// ---- notes -------------------------------------------------------------
+async function noteOn(note, velocity) {
+  if (!ctx) await startOnce();
+  held.add(note);
+  sustained.delete(note);
+  send({ type: 'noteon', note, velocity });
+}
+function noteOff(note) {
+  held.delete(note);
+  if (pedal) sustained.add(note);
+  send({ type: 'noteoff', note });
+}
+function setPedal(down) {
+  pedal = down;
+  if (!down) sustained.clear();
+  send({ type: 'sustain', down });
+}
+function panic() {
+  held.clear();
+  sustained.clear();
+  pedal = false;
+  send({ type: 'panic' });
+}
+
+let starting = null;
+const startOnce = () => (starting ??= start().catch((e) => setStatus('Could not start audio: ' + e.message, false)));
+
+// ---- parameters --------------------------------------------------------
+const toPos = (p, v) => (p.log ? Math.log(v / p.min) / Math.log(p.max / p.min) : (v - p.min) / (p.max - p.min));
+const fromPos = (p, x) => {
+  const v = p.log ? p.min * Math.pow(p.max / p.min, x) : p.min + x * (p.max - p.min);
+  return p.step ? Math.round(v / p.step) * p.step : v;
+};
+const fmt = (p, v) => {
+  const s = Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+  return p.unit ? `${s} ${p.unit}` : s;
+};
+
+const controls = {};
+function setParam(key, v, { save = true } = {}) {
+  const p = PARAMS.find((q) => q.key === key);
+  v = Math.min(p.max, Math.max(p.min, v));
+  values[key] = v;
+  const c = controls[key];
+  c.input.value = toPos(p, v);
+  c.out.textContent = fmt(p, v);
+  local?.set_param(p.id, v);
+  send({ type: 'param', id: p.id, value: v });
+  if (save) localStorage.setItem(STORE, JSON.stringify(values));
+}
+
+function buildControls() {
+  const root = $('controls');
+  let group = null;
+  for (const p of PARAMS) {
+    if (p.group !== group?.dataset.name) {
+      group = document.createElement('fieldset');
+      group.dataset.name = p.group;
+      group.innerHTML = `<legend>${p.group}</legend>`;
+      root.appendChild(group);
+    }
+    const row = document.createElement('label');
+    row.className = 'param';
+    row.title = (p.help ? p.help + '\n' : '') + (p.cc !== undefined ? `MIDI CC ${p.cc}` : '');
+    row.innerHTML = `<span class="name">${p.label}${p.cc !== undefined ? ` <small>CC${p.cc}</small>` : ''}</span>
+      <input type="range" min="0" max="1" step="0.001"><output></output>`;
+    const input = row.querySelector('input');
+    const out = row.querySelector('output');
+    input.addEventListener('input', () => setParam(p.key, fromPos(p, +input.value)));
+    input.addEventListener('dblclick', () => setParam(p.key, p.def));
+    controls[p.key] = { input, out };
+    group.appendChild(row);
+  }
+  for (const p of PARAMS) setParam(p.key, values[p.key], { save: false });
+
+  const sel = $('preset');
+  for (const name of Object.keys(PRESETS)) sel.add(new Option(name, name));
+  sel.onchange = () => {
+    if (!sel.value) return;
+    const preset = PRESETS[sel.value];
+    for (const p of PARAMS) setParam(p.key, preset[p.key] ?? p.def);
+    spinOffset = 0;
+    sel.value = '';
+  };
+}
+
+// ---- MIDI --------------------------------------------------------------
+const CC_TO_PARAM = Object.fromEntries(PARAMS.filter((p) => p.cc !== undefined).map((p) => [p.cc, p]));
+function onMidi(data) {
+  const ev = parseMidi(data);
+  if (!ev) return;
+  if (ev.type === 'noteon') noteOn(ev.note, ev.velocity);
+  else if (ev.type === 'noteoff') noteOff(ev.note);
+  else if (ev.type === 'bend') {
+    bend = ev.value;
+    send({ type: 'bend', value: ev.value });
+  } else if (ev.type === 'cc') {
+    if (ev.cc === 64) setPedal(ev.value >= 64);
+    else if (ev.cc === 120 || ev.cc === 123) panic();
+    else if (CC_TO_PARAM[ev.cc]) {
+      const p = CC_TO_PARAM[ev.cc];
+      setParam(p.key, fromPos(p, ev.value / 127));
+    }
+  }
+}
+
+// ---- drawing -----------------------------------------------------------
+const F_LO = 16, F_HI = 22000;
+function draw(dt) {
+  spinOffset = (spinOffset + values.spin * dt + 1200) % 12;
+  const cv = $('spectrum');
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const X = (hz) => ((Math.log2(hz) - Math.log2(F_LO)) / (Math.log2(F_HI) - Math.log2(F_LO))) * w;
+  const DB = 54, top = 12, bottom = h - 18;
+  const Y = (amp) => {
+    const db = 20 * Math.log10(Math.max(amp, 1e-9));
+    return bottom - Math.max(0, (db + DB - 6) / DB) * (bottom - top);
+  };
+  // grid
+  g.font = '11px system-ui'; g.fillStyle = '#777'; g.strokeStyle = '#2a2a2a';
+  for (const f of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) {
+    g.beginPath(); g.moveTo(X(f), top); g.lineTo(X(f), bottom); g.stroke();
+    g.fillText(f >= 1000 ? f / 1000 + 'k' : f, X(f) + 2, h - 4);
+  }
+  if (!local) return;
+  // curves
+  for (let k = 0; k < 4; k++) {
+    if (k > 0 && !(values[['', 'fifth', 'third', 'seventh'][k]] > 0)) continue;
+    g.beginPath();
+    g.strokeStyle = FAMILY_COLORS[k];
+    g.globalAlpha = 0.6;
+    for (let x = 0; x <= w; x += 2) {
+      const hz = F_LO * Math.pow(F_HI / F_LO, x / w);
+      const y = Y(local.curve(hz, k));
+      x ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.stroke();
+    g.globalAlpha = 1;
+  }
+  // partials of sounding notes
+  const sounding = [...new Set([...held, ...sustained])];
+  const offset = bend * values.bend + spinOffset;
+  g.lineWidth = 2;
+  for (const n of sounding) {
+    for (let k = 0; k < 4; k++) {
+      for (let j = -12; j <= 12; j++) {
+        const hz = 440 * Math.pow(2, (n + offset + FAMILY_OFFSETS[k] - 69) / 12 + j);
+        if (hz < F_LO || hz > F_HI) continue;
+        const a = local.curve(hz, k);
+        if (a <= 0) continue;
+        g.strokeStyle = FAMILY_COLORS[k];
+        g.beginPath(); g.moveTo(X(hz), bottom); g.lineTo(X(hz), Y(a)); g.stroke();
+      }
+    }
+  }
+  g.lineWidth = 1;
+  drawCircle(sounding, offset);
+}
+
+function drawCircle(sounding, offset) {
+  const cv = $('circle');
+  const dpr = window.devicePixelRatio || 1;
+  const s = cv.clientWidth;
+  if (cv.width !== s * dpr) { cv.width = s * dpr; cv.height = s * dpr; }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, s, s);
+  const c = s / 2, r = s / 2 - 22;
+  const pos = (pc, rr = r) => {
+    const a = (pc / 12) * 2 * Math.PI - Math.PI / 2;
+    return [c + rr * Math.cos(a), c + rr * Math.sin(a)];
+  };
+  g.strokeStyle = '#333'; g.beginPath(); g.arc(c, c, r, 0, 2 * Math.PI); g.stroke();
+  g.font = '12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#888';
+  for (let pc = 0; pc < 12; pc++) {
+    const [x, y] = pos(pc, r + 13);
+    g.fillText(noteName(pc), x, y);
+  }
+  const pts = sounding.map((n) => pos(n + offset));
+  if (pts.length > 1) {
+    g.strokeStyle = '#7cc4ff55'; g.beginPath();
+    const ordered = sounding.map((n) => ((n + offset) % 12 + 12) % 12).sort((a, b) => a - b).map((p) => pos(p));
+    ordered.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath(); g.stroke();
+  }
+  g.fillStyle = FAMILY_COLORS[0];
+  for (const [x, y] of pts) { g.beginPath(); g.arc(x, y, 6, 0, 2 * Math.PI); g.fill(); }
+}
+
+let last = performance.now();
+function frame(t) {
+  draw(Math.min(0.1, (t - last) / 1000));
+  last = t;
+  requestAnimationFrame(frame);
+}
+
+// ---- wiring ------------------------------------------------------------
+buildControls();
+setupKeyboard({ container: $('keys'), noteOn, noteOff, base: 60, keys: 13 });
+$('start').onclick = async () => {
+  await startOnce();
+  await setupMidi({ select: $('midi-input'), status: $('midi-status'), onMessage: onMidi });
+};
+$('panic').onclick = panic;
+$('reset').onclick = () => { for (const p of PARAMS) setParam(p.key, p.def); spinOffset = 0; };
+requestAnimationFrame(frame);
