@@ -108,6 +108,14 @@ const fromPos = (p, x) => {
 const fmt = (p, v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(p.min > 0 && p.min < 0.01 ? 3 : 2));
 
 const controls = {};
+const ccsOf = (p) => [p.knob, p.cc, p.cc2].filter((c) => c !== undefined);
+const ccText = (p) => {
+  const parts = [];
+  if (p.knob !== undefined) parts.push(`Knob ${p.knob - 19} (CC ${p.knob})`);
+  const other = [p.cc, p.cc2].filter((c) => c !== undefined);
+  if (other.length) parts.push(`MIDI CC ${other.join(' and ')}`);
+  return parts.join(' · ');
+};
 function setParam(key, v, { save = true } = {}) {
   const p = PARAMS.find((q) => q.key === key);
   v = Math.min(p.max, Math.max(p.min, v));
@@ -132,8 +140,8 @@ function buildControls() {
     }
     const row = document.createElement('div');
     row.className = 'param';
-    row.title = (p.help ? p.help + '\n' : '') + (p.cc !== undefined ? `MIDI CC ${p.cc}` : '');
-    row.innerHTML = `<span class="name">${p.label}${p.cc !== undefined ? ` <small>CC${p.cc}</small>` : ''}</span>
+    row.title = (p.help ? p.help + '\n' : '') + ccText(p);
+    row.innerHTML = `<span class="name">${p.label}${p.knob !== undefined ? ` <small class="knob">knob ${p.knob - 19}</small>` : p.cc !== undefined ? ` <small>CC${p.cc}</small>` : ''}</span>
       <input type="range" min="0" max="1" step="0.001" aria-label="${p.label}">
       <span class="num"><input type="text" inputmode="decimal" class="value" aria-label="${p.label} value"><small>${p.unit ?? ''}</small></span>`;
     const input = row.querySelector('input[type=range]');
@@ -260,7 +268,8 @@ function logMidi(data, ev) {
 }
 
 // ---- MIDI --------------------------------------------------------------
-const CC_TO_PARAM = Object.fromEntries(PARAMS.filter((p) => p.cc !== undefined).map((p) => [p.cc, p]));
+const CC_TO_PARAM = {};
+for (const p of PARAMS) for (const c of ccsOf(p)) CC_TO_PARAM[c] = p;
 function onMidi(data) {
   const ev = parseMidi(data);
   logMidi(data, ev);

@@ -44,8 +44,10 @@ canvas { display: block; width: 100%; background: #161616; border: 1px solid var
 #wave { height: 170px; }
 #spectrum { height: 260px; }
 #scope { height: 190px; }
+#outspec { height: 230px; }
 canvas.env { height: 150px; margin-top: 0.4rem; }
 .choice { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem; align-items: center; padding: 0.15rem 0; cursor: help; }
 .choice .opts { display: flex; gap: 0.3rem; flex-wrap: wrap; }
 .choice button { padding: 0.15em 0.6em; font-size: 0.9em; }
 .choice button.on { background: #1d3b55; border-color: var(--accent); color: var(--accent); }
+.param small.knob { color: #111; background: #ffd166; border-radius: 3px; padding: 0 0.3em; font-size: 0.7em; font-weight: 600; }

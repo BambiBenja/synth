@@ -75,6 +75,12 @@
     <figcaption><span class="k-before">Grey: the raw wave from step 1.</span> <span class="k-after">Blue: the real output, measured live.</span>
       Lower the cutoff and see the sharp corners get rounded off. That rounding is the high harmonics going missing.</figcaption>
   </figure>
+  <figure class="wide">
+    <canvas id="outspec"></canvas>
+    <figcaption>The same sound taken apart into frequencies, measured live from the output.
+      <span class="k-after">Blue bars: the harmonics of the note you play.</span> <span class="k-before">Grey line: everything else too</span>
+      (noise, other notes, reverb). Compare with the filter picture above: this is what actually came out.</figcaption>
+  </figure>
   <div class="cols">
     <div id="ctl-out" class="ctl"></div>
     <div class="ctl">
@@ -85,7 +91,7 @@
       </select></label>
       <label>Pads play <select id="pad-octave"></select></label>
       <p class="dim">The 16 pads (notes 36–51 on channel 10) play 16 chromatic notes upwards from the bottom-left pad.
-        Mod wheel and CC74 move the cutoff; aftertouch opens the filter; CC64 is sustain.</p>
+        The 8 knobs (CC 20–27) are marked with yellow labels next to the sliders. Aftertouch opens the filter; CC64 is sustain.</p>
     </div>
   </div>
 </section>
