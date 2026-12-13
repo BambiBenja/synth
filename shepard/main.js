@@ -66,8 +66,10 @@ function setStatus(text, ok) {
 
 // ---- notes -------------------------------------------------------------
 // Several sources (keys, pads) can hold the same note; it is released when the last one lets go.
+let kb = null; // on-screen keyboard
 async function noteOn(note, velocity) {
   counts.set(note, (counts.get(note) || 0) + 1);
+  kb?.show(note, true);
   sustained.delete(note);
   envTrack = { note, on: performance.now() / 1000, off: null };
   if (!ctx) await startOnce();
@@ -77,6 +79,7 @@ function noteOff(note) {
   const c = (counts.get(note) || 0) - 1;
   if (c > 0) { counts.set(note, c); return; }
   counts.delete(note);
+  kb?.show(note, false);
   if (pedal) sustained.add(note);
   else releaseTracked(note);
   send({ type: 'noteoff', note });
@@ -88,6 +91,7 @@ function setPedal(down) {
 }
 function panic() {
   counts.clear();
+  kb?.clear();
   padsDown.clear();
   document.querySelectorAll('.pad.down').forEach((el) => el.classList.remove('down'));
   sustained.clear();
@@ -501,7 +505,7 @@ function frame(t) {
 // ---- wiring ------------------------------------------------------------
 buildControls();
 buildPads();
-setupKeyboard({ container: $('keys'), noteOn, noteOff, base: 60, keys: 13 });
+kb = setupKeyboard({ container: $('keys'), noteOn, noteOff, base: 60, first: 36, keys: 61 });
 $('start').onclick = async () => {
   await startOnce();
   await setupMidi({ select: $('midi-input'), status: $('midi-status'), onMessage: onMidi });

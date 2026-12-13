@@ -70,8 +70,10 @@ function setStatus(text, ok) {
 }
 
 // ---- notes -------------------------------------------------------------
+let kb = null; // on-screen keyboard
 async function noteOn(note, velocity) {
   counts.set(note, (counts.get(note) || 0) + 1);
+  kb?.show(note, true);
   sustained.delete(note);
   envTrack = { note, on: now(), off: null };
   shownNote = note;
@@ -82,6 +84,7 @@ function noteOff(note) {
   const c = (counts.get(note) || 0) - 1;
   if (c > 0) { counts.set(note, c); return; }
   counts.delete(note);
+  kb?.show(note, false);
   if (pedal) sustained.add(note);
   else releaseTracked(note);
   send({ type: 'noteoff', note });
@@ -93,6 +96,7 @@ function setPedal(down) {
 }
 function panic() {
   counts.clear();
+  kb?.clear();
   sustained.clear();
   pedal = false;
   envTrack = null;
@@ -648,7 +652,7 @@ function frame() {
 // ---- wiring ------------------------------------------------------------
 buildControls();
 buildPadOptions();
-setupKeyboard({ container: $('keys'), noteOn, noteOff, base: 48, keys: 25 });
+kb = setupKeyboard({ container: $('keys'), noteOn, noteOff, base: 48, first: 36, keys: 61 });
 $('start').onclick = async () => {
   await startOnce();
   await setupMidi({ select: $('midi-input'), status: $('midi-status'), onMessage: onMidi });
