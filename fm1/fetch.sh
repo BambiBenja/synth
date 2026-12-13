@@ -11,6 +11,8 @@ cache=.cache/fm1
 mkdir -p "$cache" "$out"
 lib="$cache/library.json"
 [ -s "$lib" ] || curl -fsSL "https://thefirmwarehub.com/api/convert/library" -o "$lib"
+play="$cache/player-index.json"   # the hub Web Player's list: descriptions, kinds, installs (for the picker)
+[ -s "$play" ] || curl -fsSL "https://play.thefirmwarehub.com/firmware/index.json" -o "$play"
 
 ids=$(grep -vE '^\s*(#|$)' fm1/firmwares.txt)
 for id in $ids; do
@@ -23,16 +25,22 @@ for id in $ids; do
   tar -xzOf "$out/$id/SOURCE.tar.gz" "firmware/$id/upstream/README.md" > "$out/$id/help.md" 2>/dev/null || rm -f "$out/$id/help.md"
 done
 
-python3 -I - "$lib" "$out" $ids <<'EOF'
-import json, sys
+python3 -I - "$lib" "$play" "$out" $ids <<'EOF'
+import json, re, sys
 lib = {f['id']: f for f in json.load(open(sys.argv[1]))['library']}
-out, ids = sys.argv[2], sys.argv[3:]
+play = {f['name'].lower(): f for f in json.load(open(sys.argv[2]))}
+out, ids = sys.argv[3], sys.argv[4:]
 items = []
 for i in ids:
     f = lib.get(i, {})
     if f.get('licence', 'unknown') == 'unknown':
         sys.exit(f'{i}: licence unknown, not redistributing it')
-    items.append({k: f.get(k) for k in ('id', 'name', 'author', 'version', 'licence', 'source', 'commit')})
+    item = {k: f.get(k) for k in ('id', 'name', 'author', 'version', 'licence', 'source', 'commit', 'added')}
+    p = play.get((f.get('name') or '').lower(), {})
+    item['description'] = re.sub(r'\s*–\s*FM-1 firmware, converted.*$', '', p.get('description') or '')
+    item['kind'] = p.get('kind') or 'other'
+    item['installs'] = p.get('installs') or 0
+    items.append(item)
 items.sort(key=lambda f: f['name'].lower())
 json.dump(items, open(f'{out}/index.json', 'w'), indent=1)
 print(f'FM-1 firmwares: {len(items)}')
