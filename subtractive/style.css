@@ -51,3 +51,6 @@ canvas.env { height: 150px; margin-top: 0.4rem; }
 .choice button { padding: 0.15em 0.6em; font-size: 0.9em; }
 .choice button.on { background: #1d3b55; border-color: var(--accent); color: var(--accent); }
 .param small.knob { color: #111; background: #ffd166; border-radius: 3px; padding: 0 0.3em; font-size: 0.7em; font-weight: 600; }
+.stage.bypassed #ctl-filter .param, .stage.bypassed #ctl-filter .choice:not(:first-child), .stage.bypassed #ctl-fenv .param { opacity: 0.4; }
+.stage[data-stage=amp].bypassed #ctl-amp .param { opacity: 0.4; }
+#ctl-fenv .choice:first-child, #ctl-filter .choice:first-child, #ctl-amp .choice:first-child { margin-bottom: 0.3rem; }

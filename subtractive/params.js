@@ -21,6 +21,8 @@ export const PARAMS = [
   { id: 6, key: 'drive', knob: 24, label: 'Drive', group: 'osc', min: 0, max: 1, def: 0, step: 0.01, cc: 77,
     help: 'Pushes the mix into soft clipping before the filter. Rounds off the peaks, which adds new harmonics.' },
   // 2 · Filter
+  { id: 27, key: 'filteron', label: 'Filter', group: 'filter', min: 0, max: 1, def: 1, step: 1, options: ['Off', 'On'],
+    help: 'Off: the raw wave from step 1 goes straight through, untouched.' },
   { id: 7, key: 'ftype', label: 'Type', group: 'filter', min: 0, max: 2, def: 0, step: 1, options: ['Low-pass', 'Band-pass', 'High-pass'],
     help: 'Low-pass keeps what is below the cutoff, high-pass what is above, band-pass a band around it.' },
   { id: 8, key: 'slope', label: 'Slope', group: 'filter', min: 0, max: 1, def: 0, step: 1, options: ['12 dB/oct', '24 dB/oct'],
@@ -35,11 +37,15 @@ export const PARAMS = [
     help: 'How much the cutoff follows the note. 1 = moves exactly with the pitch, so high notes are as bright as low ones.' },
   { id: 13, key: 'velcut', label: 'Velocity → cutoff', group: 'filter', min: 0, max: 4, def: 1, step: 0.1, unit: 'oct',
     help: 'Softly played notes get a lower cutoff (darker) by up to this many octaves.' },
+  { id: 28, key: 'fenvon', label: 'Envelope', group: 'fenv', min: 0, max: 1, def: 1, step: 1, options: ['Off', 'On'],
+    help: 'Off: the cutoff stays where the Cutoff slider puts it.' },
   { id: 14, key: 'fattack', label: 'Attack', group: 'fenv', min: 0.001, max: 4, def: 0.005, log: true, unit: 's', cc: 78 },
   { id: 15, key: 'fdecay', knob: 23, label: 'Decay', group: 'fenv', min: 0.01, max: 8, def: 0.4, log: true, unit: 's', cc: 80 },
   { id: 16, key: 'fsustain', label: 'Sustain', group: 'fenv', min: 0, max: 1, def: 0.2, step: 0.01, cc: 81 },
   { id: 17, key: 'frelease', label: 'Release', group: 'fenv', min: 0.01, max: 10, def: 0.5, log: true, unit: 's', cc: 82 },
   // 3 · Amplifier
+  { id: 29, key: 'ampenvon', label: 'Envelope', group: 'amp', min: 0, max: 1, def: 1, step: 1, options: ['Off', 'On'],
+    help: 'Off: full volume while the key is down, silence when you let go, like an organ.' },
   { id: 18, key: 'attack', knob: 26, label: 'Attack', group: 'amp', min: 0.001, max: 4, def: 0.005, log: true, unit: 's', cc: 73 },
   { id: 19, key: 'decay', label: 'Decay', group: 'amp', min: 0.01, max: 8, def: 0.3, log: true, unit: 's', cc: 75 },
   { id: 20, key: 'sustain', label: 'Sustain', group: 'amp', min: 0, max: 1, def: 0.8, step: 0.01, cc: 70 },
@@ -53,6 +59,7 @@ export const PARAMS = [
 ];
 
 export const PRESETS = {
+  'Everything off (raw wave)': { filteron: 0, fenvon: 0, ampenvon: 0, reverb: 0 },
   'Pure sine': { saw: 0, sine: 1, envamt: 0, cutoff: 18000, resonance: 0, keytrack: 0, velcut: 0 },
   'Plain saw (start here)': { envamt: 0, cutoff: 18000, resonance: 0, keytrack: 0, velcut: 0 },
   'Basic filtered saw': {},
