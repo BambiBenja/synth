@@ -1,6 +1,7 @@
 // FM-1 player: page side. Loads a converted FM-1 firmware into worklet.js, shows its screen, and turns MIDI from a
 // controller into presses of the FM-1's own keys, buttons and encoders (or hands it to the firmware as MIDI).
 import { setupMidi } from '../shared/midi.js';
+import { renderMarkdown } from './help.js';
 
 const $ = (id) => document.getElementById(id);
 const EV = { PAD: 1, KEY: 2, BUTTON: 3, ENCODER: 4, MIDI: 5 };
@@ -156,9 +157,15 @@ function paint(pic) {
   screen.putImageData(img, 0, 0);
 }
 setInterval(() => { if (node && !document.hidden) post({ t: 'draw' }); }, 66);
-$('vol').oninput = () => { if (gain) gain.gain.value = +$('vol').value; };
+$('vol').oninput = () => { if (gain) gain.gain.value = +$('vol').value; showVolume(); };
 $('start').onclick = () => start().catch((e) => status(String(e.message || e), true));
-$('fw').onchange = () => { drawSettings(); if (node) $('start').click(); };
+$('fw').onchange = () => { drawSettings(); loadHelp(); if (node) $('start').click(); };
+async function loadHelp() {   // the firmware's own README, from its source
+  const f = library.find((x) => x.id === fwId());
+  const r = await fetch(`fw/${f.id}/help.md`).catch(() => null);
+  const base = f.source && f.commit ? `${f.source.replace(/\/$/, '')}/blob/${f.commit}/` : '';
+  $('help').innerHTML = r && r.ok ? renderMarkdown(await r.text(), base) : '<p class="dim">No README came with this firmware.</p>';
+}
 
 // ---------------------------------------------------------------- pressing FM-1 controls
 function buttonId(b) {
@@ -179,7 +186,7 @@ function pressButton(name, down) {
 function turn(name, steps) {
   if (name === 'VOLUME') { const v = Math.min(1, Math.max(0, +$('vol').value + steps / 127)); $('vol').value = v; $('vol').oninput(); return; }
   const e = ENCODERS.find((x) => x.name === name);
-  if (e && steps) send(EV.ENCODER, e.id, 0, steps);
+  if (e && steps) { send(EV.ENCODER, e.id, 0, steps); spin(name, steps); }
 }
 const keyHeld = new Map();   // source key -> event sent
 function fm1Key(k, vel, srcKey) {
@@ -251,53 +258,81 @@ async function startMidi() {
   if (!access) return;
 }
 
-// ---------------------------------------------------------------- on-screen device
-const btnEls = new Map();
+// ---------------------------------------------------------------- on-screen device, laid out like the FM-1
+// (positions in a 1000 x 640 box, after the FM-1 drawing in Charles Vestal's MONK-1 emulator)
+const panel = $('fm1');
+function place(el, x, y, w, h) {
+  el.style.left = x / 10 + '%'; el.style.top = y / 6.4 + '%';
+  if (w !== undefined) { el.style.width = w / 10 + '%'; el.style.height = h / 6.4 + '%'; }
+  panel.append(el); return el;
+}
+function box(cls, x, y, w, h) { const d = document.createElement('div'); d.className = cls; return place(d, x, y, w, h); }
+function caption(text, x, y) { const d = box('cap', x, y); d.textContent = text; return d; }
+const btnEls = new Map(), knobEls = new Map(), knobTurn = new Map();
+function buttonEl(name, x, y, w, h, parent) {
+  const el = document.createElement('button');
+  el.className = parent ? '' : 'fbtn';
+  el.onpointerdown = (e) => { el.setPointerCapture(e.pointerId); pressButton(name, true); };
+  el.onpointerup = el.onpointercancel = () => pressButton(name, false);
+  btnEls.set(name, el);
+  if (parent) parent.append(el, ' '); else place(el, x, y, w, h);
+  return el;
+}
+function knobEl(name, x, y, r, onTurn) {
+  const el = box('knob', x - r, y - r, 2 * r, 2 * r);
+  el.append(document.createElement('i'));
+  caption(name === 'MASTER' ? 'MASTER' : name, x, y + r + 12);
+  const step = (d) => { if (!d) return; onTurn(d); };
+  el.onwheel = (ev) => { ev.preventDefault(); step(ev.deltaY < 0 ? 1 : -1); };
+  let y0 = null;
+  el.onpointerdown = (ev) => { y0 = ev.clientY; el.setPointerCapture(ev.pointerId); el.classList.add('down'); };
+  el.onpointermove = (ev) => { if (y0 === null) return; const d = Math.trunc((y0 - ev.clientY) / 6); if (d) { step(d); y0 -= d * 6; } };
+  el.onpointerup = el.onpointercancel = () => { y0 = null; el.classList.remove('down'); };
+  knobEls.set(name, el); knobTurn.set(name, 0);
+  return el;
+}
+function spin(name, steps) {   // the knob's pointer follows its turns (the FM-1's encoders are endless)
+  const el = knobEls.get(name); if (!el) return;
+  const a = knobTurn.get(name) + steps * 12; knobTurn.set(name, a);
+  el.firstChild.style.transform = `rotate(${a}deg)`;
+}
+function showVolume() { const el = knobEls.get('MASTER'); if (el) el.firstChild.style.transform = `rotate(${-135 + 270 * +$('vol').value}deg)`; }
 function drawButtons() {
-  const box = $('btns');
-  if (!box.childElementCount) {
-    for (const b of BUTTONS) {
-      const el = document.createElement('button');
-      el.onpointerdown = (e) => { el.setPointerCapture(e.pointerId); pressButton(b.name, true); };
-      el.onpointerup = el.onpointercancel = () => pressButton(b.name, false);
-      btnEls.set(b.name, el); box.append(el);
-    }
+  if (!btnEls.size) {
+    knobEl('MASTER', 105, 100, 24, (d) => { $('vol').value = Math.min(1, Math.max(0, +$('vol').value + d / 50)); $('vol').oninput(); });
+    knobEl('SELECT', 215, 100, 24, (d) => turn('SELECT', d));
+    knobEl('PRESETS', 105, 205, 24, (d) => turn('PRESETS', d));
+    knobEl('ALGORITHM', 215, 205, 24, (d) => turn('ALGORITHM', d));
+    for (let i = 0; i < 4; i++) knobEl(`KNOB ${i + 1}`, 610 + i * 104, 100, 22, (d) => turn(`KNOB ${i + 1}`, d));
+    box('tray', 58, 258, 210, 58);
+    buttonEl('OCT −', 72, 268, 82, 38); buttonEl('OCT +', 170, 268, 82, 38);
+    place($('screen'), 300, 44, 236, 236);
+    box('tray', 568, 160, 400, 140);
+    const ROW1 = ['FX', 'SEL', 'ENV', 'LFO', 'EDIT', 'GLO'], ROW2 = ['HOME', 'SAVE', 'ARP', 'SEQ', 'PLAY', 'REC'];
+    for (let i = 0; i < 6; i++) { buttonEl(ROW1[i], 582 + i * 63, 174, 54, 48); buttonEl(ROW2[i], 582 + i * 63, 236, 54, 48); }
+    for (const n of ['STOP', 'F4', 'F5', 'F6']) buttonEl(n, 0, 0, 0, 0, $('extra'));
+    showVolume();
   }
   for (const b of BUTTONS) {
-    const cap = b.soft !== undefined && labels[b.soft] ? `${b.name} ${labels[b.soft]}` : b.name;
-    btnEls.get(b.name).textContent = cap;
-    btnEls.get(b.name).title = b.note || '';
-  }
-}
-function drawEncoders() {
-  for (const e of ENCODERS) {
-    const el = document.createElement('div');
-    el.className = 'enc';
-    el.innerHTML = `<div>${e.name}</div><div class="row"><button>−</button><button>+</button></div>`;
-    const [minus, plus] = el.querySelectorAll('button');
-    minus.onclick = () => turn(e.name, -1);
-    plus.onclick = () => turn(e.name, 1);
-    el.onwheel = (ev) => { ev.preventDefault(); turn(e.name, ev.deltaY < 0 ? 1 : -1); };
-    let y0 = null;
-    el.onpointerdown = (ev) => { if (ev.target.tagName === 'BUTTON') return; y0 = ev.clientY; el.setPointerCapture(ev.pointerId); };
-    el.onpointermove = (ev) => { if (y0 === null) return; const d = Math.trunc((y0 - ev.clientY) / 6); if (d) { turn(e.name, d); y0 -= d * 6; } };
-    el.onpointerup = el.onpointercancel = () => { y0 = null; };
-    $('encs').append(el);
+    const el = btnEls.get(b.name); if (!el) continue;
+    el.textContent = b.soft !== undefined && labels[b.soft] ? `${b.name} ${labels[b.soft]}` : b.name.replace(' ', '');
+    el.title = b.note || '';
   }
 }
 const keyEls = [];
-function drawKeys() {
-  const box = $('keys'), whites = 16, w = 100 / whites;
+function drawKeys() {   // the FM-1's key bed: 16 white keys, the black ones above them, all round
+  const x0 = 36, y0 = 340, w = 928, h = 270, pitch = (w - 24) / 16, kw = pitch * 0.78;
+  box('tray', x0, y0, w, h);
   let wi = 0;
   for (let k = 0; k < FM1_KEYS; k++) {
-    const el = document.createElement('div'), black = isBlack(FM1_LOW + k);
-    el.className = 'key ' + (black ? 'b' : 'w');
-    if (black) { el.style.left = `calc(${wi * w}% - ${w * 0.3}%)`; el.style.width = `${w * 0.6}%`; }
-    else { el.style.left = `${wi * w}%`; el.style.width = `${w}%`; wi++; }
-    if (!FM1_KEY_EVENT[k]) { el.style.opacity = 0.3; el.title = 'out of reach through the VIBE interface'; }
+    const black = isBlack(FM1_LOW + k);
+    const el = black ? box('fkey b', x0 + 12 + wi * pitch - kw / 2, y0 + h * 0.06, kw, h * 0.33)
+      : box('fkey w', x0 + 12 + wi * pitch + (pitch - kw) / 2, y0 + h * 0.43, kw, h * 0.52);
+    if (!black) wi++;
+    if (!FM1_KEY_EVENT[k]) { el.classList.add('off'); el.title = 'out of reach through the VIBE interface'; }
     el.onpointerdown = (e) => { el.setPointerCapture(e.pointerId); fm1Key(k, 0.8, 'm' + k); };
     el.onpointerup = el.onpointercancel = () => fm1Key(k, 0, 'm' + k);
-    keyEls[k] = el; box.append(el);
+    keyEls[k] = el;
   }
 }
 
@@ -347,7 +382,7 @@ $('importfile').onchange = async () => {
 };
 $('reset').onclick = () => { S = structuredClone(DEFAULT); save(); drawSettings(); drawMap(); };
 
-drawButtons(); drawEncoders(); drawKeys(); drawSettings(); drawMap();
+drawButtons(); drawKeys(); drawSettings(); drawMap(); loadHelp();
 window.fm1 = { onMidi, settings: () => S }; // (for testing from the console)
 if (!self.crossOriginIsolated) {
   status('Preparing the page (one reload) …');

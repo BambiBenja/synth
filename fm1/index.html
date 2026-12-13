@@ -22,20 +22,27 @@
   .ok { color: #7d7; } .err { color: #f77; }
   .layout { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
   .device { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; width: 100%; max-width: 760px; }
-  .top { display: flex; gap: 0.8rem; flex-wrap: wrap; }
-  canvas#screen { width: 320px; height: 320px; background: #000; border-radius: 6px; image-rendering: pixelated; flex: none; }
-  .controls { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 260px; }
-  .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
-  .btns button { font-size: 0.8rem; padding: 0.45em 0.2em; touch-action: none; user-select: none; }
-  .encs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
-  .enc { background: #222; border: 1px solid #444; border-radius: 6px; padding: 0.25rem; text-align: center; font-size: 0.75rem; user-select: none; touch-action: none; cursor: ns-resize; }
-  .enc .row { display: flex; justify-content: space-between; }
-  .enc button { padding: 0 0.5em; font-size: 0.8rem; }
-  .keys { position: relative; height: 90px; margin-top: 0.8rem; user-select: none; touch-action: none; }
-  .key { position: absolute; top: 0; border: 1px solid #555; border-radius: 0 0 4px 4px; }
-  .key.w { background: #ddd; height: 90px; z-index: 1; }
-  .key.b { background: #222; height: 55px; z-index: 2; }
-  .key.down { background: var(--on) !important; }
+  .fm1 { position: relative; width: 100%; aspect-ratio: 1000 / 640; background: #3a3d42; border-radius: 4.4% / 6.9%; user-select: none; touch-action: none; }
+  .fm1 > * { position: absolute; }
+  .tray { background: #26282c; border-radius: 14px; }
+  canvas#screen { background: #000; border-radius: 6px; image-rendering: pixelated; }
+  .knob { border-radius: 50%; background: #1f2124; border: 2px solid #44474c; box-shadow: 0 0 0 5px #26282c; cursor: ns-resize; }
+  .knob i { position: absolute; left: 50%; top: 8%; width: 3px; height: 34%; margin-left: -1.5px; background: #ddd; border-radius: 2px; transform-origin: 50% 124%; }
+  .cap { font-size: clamp(8px, 1.3vw, 11px); color: #e8e8ea; text-align: center; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  .fbtn { background: #2e3135; border: 1.5px solid #4a4d52; border-radius: 9px; color: #e8e8ea; font-size: clamp(8px, 1.3vw, 12px); padding: 0; display: grid; place-items: center; cursor: pointer; }
+  .fbtn.down, .knob.down { border-color: var(--on); background: #3a2a12; }
+  .fkey { border-radius: 999px; cursor: pointer; }
+  .fkey.w { background: #d9dadc; } .fkey.b { background: #c9cacd; }
+  .fkey.down { background: var(--on) !important; }
+  .fkey.off { opacity: 0.3; }
+  .extra { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 0.85rem; }
+  .extra button { font-size: 0.8rem; }
+  #help { margin-top: 0.8rem; max-height: 60vh; overflow: auto; background: #161618; border: 1px solid var(--line); border-radius: 8px; padding: 0 0.9rem; font-size: 0.9rem; }
+  #help h1 { font-size: 1.15rem; } #help h2 { font-size: 1.05rem; } #help h3, #help h4 { font-size: 0.95rem; }
+  #help code { background: #222; padding: 0 0.25em; border-radius: 3px; }
+  #help pre { background: #1e1e20; padding: 0.5rem; overflow: auto; }
+  #help table { margin: 0.4rem 0; }
+  #help td, #help th { vertical-align: top; }
   .side { flex: 1; min-width: 320px; max-width: 640px; }
   table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
   th, td { text-align: left; padding: 0.2rem 0.4rem; border-bottom: 1px solid #2a2a2a; }
@@ -62,16 +69,13 @@
 
 <div class="layout">
   <div class="device">
-    <div class="top">
+    <!-- the FM-1's panel, laid out as on the device (positions in a 1000 x 640 box) -->
+    <div class="fm1" id="fm1">
       <canvas id="screen" width="320" height="320"></canvas>
-      <div class="controls">
-        <div class="btns" id="btns"></div>
-        <div class="encs" id="encs"></div>
-        <label>Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
-      </div>
     </div>
-    <div class="keys" id="keys"></div>
+    <div class="extra"><span id="extra"></span><label>Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label></div>
     <p class="dim" id="credit"></p>
+    <details id="helpbox" open><summary>Help for this firmware <span class="dim">(its own README)</span></summary><div id="help"></div></details>
   </div>
 
   <div class="side">
