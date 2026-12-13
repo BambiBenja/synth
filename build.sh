@@ -20,4 +20,7 @@ for dir in instruments/*/; do
   cp "target/wasm32-unknown-unknown/release/$name.wasm" "dist/$name/"
 done
 fm1/fetch.sh dist/fm1/fw
+# the FM-1 player's files load each other with ?v=<build>, so a browser never mixes two versions from its cache
+v=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
+sed -i "s/__BUILD__/$v/g" dist/fm1/index.html dist/fm1/player.js
 echo "Built dist/ ($(du -sh dist | cut -f1))"
