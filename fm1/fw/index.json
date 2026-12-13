@@ -1,0 +1,74 @@
+[
+ {
+  "id": "setbfree",
+  "name": "B3 ORGAN",
+  "author": "R-Jeb",
+  "version": "v0.7.3",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/R-Jeb/setBfree-fm1",
+  "commit": "2b0e40622823d17680cc14e3e9e5e596e69a80ea"
+ },
+ {
+  "id": "felucca",
+  "name": "Felucca",
+  "author": "Leo Kuroshita (Hgelton Instruments)",
+  "version": "v1.8.5",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/hugelton/Felucca",
+  "commit": "f5b8b5d84fa322ec662f8918d78701a7366345d9"
+ },
+ {
+  "id": "fmini",
+  "name": "FMini-1",
+  "author": "Guilherme Ruppert",
+  "version": "v2.6.0",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/ruppert/fmini-1",
+  "commit": "02f5c53b09e85c132fba01132935218a5a737cff"
+ },
+ {
+  "id": "fmlarynx",
+  "name": "FMLarynx",
+  "author": "Presethead",
+  "version": "v0.4.2",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/ejtb76/FMLarynx",
+  "commit": "0a1ef67d2ec60f19e0f568473b2caa9c13b29a39"
+ },
+ {
+  "id": "frodhes",
+  "name": "Frodhes",
+  "author": "Leonardo Mirabal",
+  "version": "v0.9.17",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/leonardoMirabal/frodhes",
+  "commit": "51e78b54cff44c012b9d3b2c08f05023e8167124"
+ },
+ {
+  "id": "monk",
+  "name": "MONK-1",
+  "author": "Charles Vestal",
+  "version": "v0.10.1",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/charlesvestal/fm1-monk",
+  "commit": "dfb4daa089da741fdf8d226594493e9d6d691ad6"
+ },
+ {
+  "id": "sloop",
+  "name": "SLOOP",
+  "author": "isod89",
+  "version": "v2.8.5",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/isod89/sloop-fm1",
+  "commit": "bac9c05ea7627449405aa10e48da21d75b6c8c56"
+ },
+ {
+  "id": "x0x",
+  "name": "X0X",
+  "author": "Charles Vestal",
+  "version": "v1.3.1",
+  "licence": "GPL-3.0",
+  "source": "https://github.com/charlesvestal/fm1-x0x",
+  "commit": "37dbb026c7445a04f01b1c77e23fbdf8d362450e"
+ }
+]

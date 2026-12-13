@@ -1,0 +1,12 @@
+FMini-1 v2.6.0 by Guilherme Ruppert – GPL-3.0
+Converted for VIBE FM by the FM-1 → VIBE converter (thefirmwarehub.com). The firmware itself is unchanged.
+
+Browser:  vibe emulator → "Load your own .wasm" → fmini.wasm
+Plugin:   copy fmini.wasm and fmini.json into the VIBE FM Plugin's firmware folder:
+          macOS   ~/Library/Application Support/VIBE FM/Firmware
+          Windows %APPDATA%\VIBE FM\Firmware
+          Linux   ~/.local/share/VIBE FM/Firmware
+VIBE:     fmini.wasm + fmini.vibe.aot (+ fmini.json) onto the device's firmware folder
+
+Source: SOURCE.tar.gz (complete corresponding source, as the licence asks).
+

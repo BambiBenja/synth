@@ -1,0 +1,1 @@
+{ "name": "FMini-1", "version": "v2.6.0", "author": "Guilherme Ruppert", "description": "FM-1 firmware, converted (tools/fm1)", "license": "GPL-3.0", "protocol": 7, "order": 50 }
