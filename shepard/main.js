@@ -21,6 +21,10 @@ let spinOffset = 0;
 let node = null;             // AudioWorkletNode
 let ctx = null;
 let local = null;            // main-thread wasm instance, used only to draw the curve
+let envTrack = null;         // most recent note, for the dot on the envelope plot: { note, on, off } in seconds
+const releaseTracked = (note) => {
+  if (envTrack && envTrack.note === note && envTrack.off === null) envTrack.off = performance.now() / 1000;
+};
 
 const send = (msg) => node?.port.postMessage(msg);
 
@@ -65,6 +69,7 @@ function setStatus(text, ok) {
 async function noteOn(note, velocity) {
   counts.set(note, (counts.get(note) || 0) + 1);
   sustained.delete(note);
+  envTrack = { note, on: performance.now() / 1000, off: null };
   if (!ctx) await startOnce();
   send({ type: 'noteon', note, velocity });
 }
@@ -73,11 +78,12 @@ function noteOff(note) {
   if (c > 0) { counts.set(note, c); return; }
   counts.delete(note);
   if (pedal) sustained.add(note);
+  else releaseTracked(note);
   send({ type: 'noteoff', note });
 }
 function setPedal(down) {
   pedal = down;
-  if (!down) sustained.clear();
+  if (!down) { sustained.forEach(releaseTracked); sustained.clear(); }
   send({ type: 'sustain', down });
 }
 function panic() {
@@ -86,6 +92,7 @@ function panic() {
   document.querySelectorAll('.pad.down').forEach((el) => el.classList.remove('down'));
   sustained.clear();
   pedal = false;
+  envTrack = null;
   send({ type: 'panic' });
 }
 
@@ -144,6 +151,12 @@ function buildControls() {
     input.addEventListener('dblclick', () => setParam(p.key, p.def));
     controls[p.key] = { input, num };
     group.appendChild(row);
+    if (p.key === 'release') {
+      const cv = document.createElement('canvas');
+      cv.id = 'envelope';
+      cv.title = 'The loudness envelope set by Attack, Decay, Sustain and Release. The dot follows the last note you played.';
+      group.appendChild(cv);
+    }
   }
   for (const p of PARAMS) setParam(p.key, values[p.key], { save: false });
 
@@ -369,9 +382,109 @@ function drawCircle(sounding, offset) {
   for (const [x, y] of pts) { g.beginPath(); g.arc(x, y, 6, 0, 2 * Math.PI); g.fill(); }
 }
 
+// ---- envelope plot -----------------------------------------------------
+// Same curve as the Rust engine: linear attack to 1, then exponential decay towards the sustain level
+// and exponential release, both with time constant (time / 5), so they are ~99 % done after the set time.
+function envLevelHeld(t, a, d, s) {
+  if (t < a) return t / a;
+  return s + (1 - s) * Math.exp(-5 * (t - a) / d);
+}
+function drawEnvelope() {
+  const cv = $('envelope');
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const a = Math.max(values.attack, 0.002), d = Math.max(values.decay, 0.005);
+  const s = values.sustain, r = Math.max(values.release, 0.005);
+  const hold = Math.max(0.3, 0.35 * (a + d + r)); // how much "key still held" time to show
+  const total = a + d + hold + r;
+  const left = 6, right = w - 6, top = 30, bottom = h - 20;
+  const X = (t) => left + (t / total) * (right - left);
+  const Y = (lv) => bottom - lv * (bottom - top);
+  const colors = { A: '#e06a7a', D: '#edae49', S: '#3fb8c8', R: '#6f9bd1' };
+  const relLevel = envLevelHeld(a + d + hold, a, d, s);
+  const segs = [
+    ['A', 0, a, (t) => envLevelHeld(t, a, d, s)],
+    ['D', a, a + d, (t) => envLevelHeld(t, a, d, s)],
+    ['S', a + d, a + d + hold, (t) => envLevelHeld(t, a, d, s)],
+    ['R', a + d + hold, total, (t) => relLevel * Math.exp(-5 * (t - a - d - hold) / r)],
+  ];
+  const fmtT = (t) => (t < 1 ? `${Math.round(t * 1000)} ms` : `${t.toFixed(t < 10 ? 2 : 1)} s`);
+  const labels = { A: `Attack ${fmtT(a)}`, D: `Decay ${fmtT(d)}`, S: `Sustain ${Math.round(s * 100)} %`, R: `Release ${fmtT(r)}` };
+  g.font = '11px system-ui';
+  g.textAlign = 'center';
+  // key-held bar
+  g.fillStyle = '#2a2a2a';
+  g.fillRect(X(0), bottom + 6, X(a + d + hold) - X(0), 6);
+  g.fillStyle = '#777';
+  g.textAlign = 'left';
+  g.fillText('key held', X(0), bottom + 18 > h ? h - 1 : bottom + 18);
+  g.textAlign = 'center';
+  for (const [k, t0, t1, f] of segs) {
+    const n = Math.max(2, Math.ceil((X(t1) - X(t0)) / 2));
+    g.beginPath();
+    g.moveTo(X(t0), Y(0));
+    for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; g.lineTo(X(t), Y(f(t))); }
+    g.lineTo(X(t1), Y(0));
+    g.closePath();
+    g.fillStyle = colors[k] + '30';
+    g.fill();
+    g.beginPath();
+    for (let i = 0; i <= n; i++) { const t = t0 + ((t1 - t0) * i) / n; i ? g.lineTo(X(t), Y(f(t))) : g.moveTo(X(t), Y(f(t))); }
+    g.strokeStyle = colors[k];
+    g.lineWidth = 2;
+    g.stroke();
+  }
+  // labels: stagger A and D when narrow so they don't overlap
+  let lastRight = -Infinity, row = 0;
+  for (const [k, t0, t1] of segs) {
+    const text = labels[k];
+    const tw = g.measureText(text).width;
+    let cx = Math.min(Math.max((X(t0) + X(t1)) / 2, left + tw / 2), right - tw / 2);
+    row = cx - tw / 2 < lastRight + 4 ? 1 - row : 0;
+    g.fillStyle = colors[k];
+    g.fillText(text, cx, row ? 22 : 10);
+    lastRight = cx + tw / 2;
+  }
+  // sustain level guide
+  g.setLineDash([3, 3]);
+  g.strokeStyle = colors.S + '90';
+  g.lineWidth = 1;
+  g.beginPath(); g.moveTo(X(0), Y(s)); g.lineTo(X(total), Y(s)); g.stroke();
+  g.setLineDash([]);
+  // dot following the most recent note
+  if (envTrack) {
+    const now = performance.now() / 1000;
+    let x, lv;
+    if (envTrack.off === null) {
+      const t = now - envTrack.on;
+      lv = envLevelHeld(t, a, d, s);
+      x = X(Math.min(t, a + d + hold));
+    } else {
+      const held = envTrack.off - envTrack.on;
+      const tr = now - envTrack.off;
+      lv = envLevelHeld(held, a, d, s) * Math.exp(-5 * tr / r);
+      x = X(a + d + hold + Math.min(tr, r));
+      if (tr > r * 1.5) envTrack = null;
+    }
+    if (envTrack) {
+      g.beginPath();
+      g.arc(x, Y(lv), 5, 0, 2 * Math.PI);
+      g.fillStyle = '#fff';
+      g.fill();
+    }
+  }
+}
+
 let last = performance.now();
 function frame(t) {
   draw(Math.min(0.1, (t - last) / 1000));
+  drawEnvelope();
   last = t;
   requestAnimationFrame(frame);
 }
