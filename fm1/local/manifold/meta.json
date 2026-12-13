@@ -1,0 +1,14 @@
+{
+ "id": "manifold",
+ "name": "MANIFOLD",
+ "author": "stets43",
+ "version": "v1.1.0",
+ "licence": "MPL-2.0",
+ "source": "https://github.com/stets43/Manifold",
+ "commit": "feb4400",
+ "added": "2026-12-13",
+ "description": "Generative just-intonation firmware: two layers of moving points wander a map of 41 scales and play the notes they pass; a rhythm without a grid drives four drums that follow the synth. Converted on synth.benja.at (not in the hub's library yet).",
+ "kind": "synth",
+ "installs": 0,
+ "family": "fm1base"
+}

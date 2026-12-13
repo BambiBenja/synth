@@ -25,6 +25,9 @@ for id in $ids; do
   tar -xzOf "$out/$id/SOURCE.tar.gz" "firmware/$id/upstream/README.md" > "$out/$id/help.md" 2>/dev/null || rm -f "$out/$id/help.md"
 done
 
+# firmwares converted here (not in the hub's library yet): fm1/local/<id>/ as it is, its meta.json into the index
+for d in fm1/local/*/; do id=$(basename "$d"); rm -rf "$out/$id"; mkdir -p "$out/$id"; cp "$d"/* "$out/$id/"; rm -f "$out/$id/meta.json"; done
+
 python3 -I - "$lib" "$play" "$out" $ids <<'EOF'
 import json, re, sys, tarfile
 lib = {f['id']: f for f in json.load(open(sys.argv[1]))['library']}
@@ -47,6 +50,9 @@ for i in ids:
     except Exception:
         item['family'] = ''
     items.append(item)
+import glob
+for m in sorted(glob.glob('fm1/local/*/meta.json')):
+    items.append(json.load(open(m)))
 items.sort(key=lambda f: f['name'].lower())
 json.dump(items, open(f'{out}/index.json', 'w'), indent=1)
 print(f'FM-1 firmwares: {len(items)}')

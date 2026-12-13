@@ -53,4 +53,6 @@ loads `<name>.wasm`; `build.sh` picks it up automatically. Add a link to `site/i
   only when it changes, and MIDI from a controller presses the FM-1's own keys, buttons and encoders (mapping with
   learn, kept in the browser) or goes to the firmware's MIDI input. `fm1/fetch.sh` (run by `build.sh`) downloads the
   firmwares listed in `fm1/firmwares.txt` and serves each one's LICENSE and complete source next to it.
+  `fm1/local/<id>/` holds firmwares converted here with the hub's converter (MANIFOLD; see its
+  SOURCE.tar.gz's CONVERTED-HERE.md).
   `coi-serviceworker.js` (MIT) makes the page cross-origin isolated, which the shared wasm memory needs.
