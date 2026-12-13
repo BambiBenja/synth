@@ -60,6 +60,10 @@ export function parseMidi(data) {
       return { type: 'noteoff', channel, note: d1 };
     case 0xb0:
       return { type: 'cc', channel, cc: d1, value: d2 };
+    case 0xa0:
+      return { type: 'polypressure', channel, note: d1, value: d2 };
+    case 0xd0:
+      return { type: 'pressure', channel, value: d1 };
     case 0xe0:
       return { type: 'bend', channel, value: ((d2 << 7) | d1) / 8192 - 1 };
     default:

@@ -9,7 +9,11 @@ const FAMILY_COLORS = ['#7cc4ff', '#ffb35c', '#9be38a', '#e58ad9'];
 // ---- state -------------------------------------------------------------
 const values = Object.fromEntries(PARAMS.map((p) => [p.key, p.def]));
 Object.assign(values, JSON.parse(localStorage.getItem(STORE) || '{}'));
-const held = new Set();      // keys physically down
+const counts = new Map();    // note -> number of keys/pads holding it
+const SETTINGS = 'synth.shepard.settings';
+const settings = { listen: 'both', padRoot: 0, padVelocity: true,
+  ...JSON.parse(localStorage.getItem(SETTINGS) || '{}') };
+const saveSettings = () => localStorage.setItem(SETTINGS, JSON.stringify(settings));
 const sustained = new Set(); // released while the pedal is down
 let pedal = false;
 let bend = 0;
@@ -57,14 +61,17 @@ function setStatus(text, ok) {
 }
 
 // ---- notes -------------------------------------------------------------
+// Several sources (keys, pads) can hold the same note; it is released when the last one lets go.
 async function noteOn(note, velocity) {
-  if (!ctx) await startOnce();
-  held.add(note);
+  counts.set(note, (counts.get(note) || 0) + 1);
   sustained.delete(note);
+  if (!ctx) await startOnce();
   send({ type: 'noteon', note, velocity });
 }
 function noteOff(note) {
-  held.delete(note);
+  const c = (counts.get(note) || 0) - 1;
+  if (c > 0) { counts.set(note, c); return; }
+  counts.delete(note);
   if (pedal) sustained.add(note);
   send({ type: 'noteoff', note });
 }
@@ -74,7 +81,9 @@ function setPedal(down) {
   send({ type: 'sustain', down });
 }
 function panic() {
-  held.clear();
+  counts.clear();
+  padsDown.clear();
+  document.querySelectorAll('.pad.down').forEach((el) => el.classList.remove('down'));
   sustained.clear();
   pedal = false;
   send({ type: 'panic' });
@@ -142,14 +151,115 @@ function buildControls() {
   };
 }
 
+// ---- drum pads ---------------------------------------------------------
+// 4×4 pads, MIDI notes 36..51 (rising to the right, then up). Pad k = column + 3·row steps of a fifth,
+// so the rightmost pad of a row repeats the first pad of the next row and chord shapes keep their fingering.
+const PAD_LOW = 36, PAD_COUNT = 16;
+const padsDown = new Map(); // pad index -> note it sent
+const padPitchClass = (i) => (7 * ((i % 4) + 3 * Math.floor(i / 4)) + settings.padRoot) % 12;
+const padNote = (i) => 60 + padPitchClass(i);
+
+function padOn(i, velocity) {
+  if (padsDown.has(i)) return;
+  const note = padNote(i);
+  padsDown.set(i, note);
+  $('pads').querySelector(`[data-pad="${i}"]`)?.classList.add('down');
+  noteOn(note, settings.padVelocity ? velocity : 100);
+}
+function padOff(i) {
+  const note = padsDown.get(i);
+  if (note === undefined) return;
+  padsDown.delete(i);
+  $('pads').querySelector(`[data-pad="${i}"]`)?.classList.remove('down');
+  noteOff(note);
+}
+
+function buildPads() {
+  const grid = $('pads');
+  grid.innerHTML = '';
+  for (let row = 3; row >= 0; row--) {
+    for (let col = 0; col < 4; col++) {
+      const i = row * 4 + col;
+      const el = document.createElement('button');
+      el.className = 'pad';
+      el.dataset.pad = i;
+      el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); padOn(i, 100); });
+      el.addEventListener('pointerup', () => padOff(i));
+      el.addEventListener('pointercancel', () => padOff(i));
+      grid.appendChild(el);
+    }
+  }
+  labelPads();
+  const root = $('pad-root');
+  for (let pc = 0; pc < 12; pc++) root.add(new Option(noteName(pc), pc));
+  root.value = settings.padRoot;
+  root.onchange = () => {
+    [...padsDown.keys()].forEach(padOff);
+    settings.padRoot = +root.value;
+    saveSettings();
+    labelPads();
+  };
+  const listen = $('listen');
+  listen.value = settings.listen;
+  listen.onchange = () => { settings.listen = listen.value; saveSettings(); };
+  const vel = $('pad-velocity');
+  vel.checked = settings.padVelocity;
+  vel.onchange = () => { settings.padVelocity = vel.checked; saveSettings(); };
+}
+function labelPads() {
+  for (const el of $('pads').children) {
+    const i = +el.dataset.pad;
+    el.innerHTML = `<b>${noteName(padPitchClass(i))}</b><small>${PAD_LOW + i}</small>`;
+  }
+}
+
+// ---- MIDI monitor ------------------------------------------------------
+const monitor = [];
+const seenPressure = { poly: new Set(), channel: new Set() };
+function logMidi(data, ev) {
+  if (data[0] >= 0xf8) return; // clock, active sensing
+  const hex = Array.from(data, (b) => b.toString(16).padStart(2, '0')).join(' ');
+  const ch = ev ? `ch ${ev.channel + 1}` : '';
+  let text = ev ? ev.type : 'other';
+  if (ev?.note !== undefined) text += ` ${ev.note}`;
+  if (ev?.velocity !== undefined) text += ` vel ${ev.velocity}`;
+  if (ev?.cc !== undefined) text += ` cc ${ev.cc}`;
+  if (ev?.value !== undefined) text += ` = ${typeof ev.value === 'number' && !Number.isInteger(ev.value) ? ev.value.toFixed(3) : ev.value}`;
+  monitor.unshift(`${hex.padEnd(9)}  ${ch.padEnd(6)} ${text}`);
+  monitor.length = Math.min(monitor.length, 10);
+  $('monitor').textContent = monitor.join('\n');
+  if (ev?.type === 'polypressure') seenPressure.poly.add(ev.channel + 1);
+  if (ev?.type === 'pressure') seenPressure.channel.add(ev.channel + 1);
+  if (ev?.type === 'polypressure' || ev?.type === 'pressure') {
+    const parts = [];
+    if (seenPressure.poly.size) parts.push(`polyphonic aftertouch on ch ${[...seenPressure.poly].join(', ')}`);
+    if (seenPressure.channel.size) parts.push(`channel pressure on ch ${[...seenPressure.channel].join(', ')}`);
+    $('aftertouch').textContent = 'Aftertouch seen: ' + parts.join('; ') + '.';
+    $('aftertouch').className = 'ok';
+  }
+}
+
 // ---- MIDI --------------------------------------------------------------
 const CC_TO_PARAM = Object.fromEntries(PARAMS.filter((p) => p.cc !== undefined).map((p) => [p.cc, p]));
 function onMidi(data) {
   const ev = parseMidi(data);
+  logMidi(data, ev);
   if (!ev) return;
-  if (ev.type === 'noteon') noteOn(ev.note, ev.velocity);
-  else if (ev.type === 'noteoff') noteOff(ev.note);
-  else if (ev.type === 'bend') {
+  const keys = ev.channel === 0 && settings.listen !== '10';
+  const pads = ev.channel === 9 && settings.listen !== '1';
+  const pad = pads && ev.note >= PAD_LOW && ev.note < PAD_LOW + PAD_COUNT ? ev.note - PAD_LOW : -1;
+  if (ev.type === 'noteon') {
+    if (keys) noteOn(ev.note, ev.velocity);
+    else if (pad >= 0) padOn(pad, ev.velocity);
+  } else if (ev.type === 'noteoff') {
+    if (keys) noteOff(ev.note);
+    else if (pad >= 0) padOff(pad);
+  } else if (ev.type === 'polypressure') {
+    if (keys) send({ type: 'polypressure', note: ev.note, value: ev.value });
+    else if (pad >= 0 && padsDown.has(pad)) send({ type: 'polypressure', note: padsDown.get(pad), value: ev.value });
+  } else if (ev.type === 'pressure') {
+    send({ type: 'pressure', value: ev.value });
+  } else if (ev.type === 'bend') {
     bend = ev.value;
     send({ type: 'bend', value: ev.value });
   } else if (ev.type === 'cc') {
@@ -201,7 +311,9 @@ function draw(dt) {
     g.globalAlpha = 1;
   }
   // partials of sounding notes
-  const sounding = [...new Set([...held, ...sustained])];
+  const sounding = [...new Set([...counts.keys(), ...sustained])];
+  const pcs = new Set(sounding.map((n) => (n % 12 + 12) % 12));
+  for (const el of $('pads').children) el.classList.toggle('sounding', pcs.has(padPitchClass(+el.dataset.pad)));
   const offset = bend * values.bend + spinOffset;
   g.lineWidth = 2;
   for (const n of sounding) {
@@ -259,6 +371,7 @@ function frame(t) {
 
 // ---- wiring ------------------------------------------------------------
 buildControls();
+buildPads();
 setupKeyboard({ container: $('keys'), noteOn, noteOff, base: 60, keys: 13 });
 $('start').onclick = async () => {
   await startOnce();
@@ -267,3 +380,4 @@ $('start').onclick = async () => {
 $('panic').onclick = panic;
 $('reset').onclick = () => { for (const p of PARAMS) setParam(p.key, p.def); spinOffset = 0; };
 requestAnimationFrame(frame);
+window.shepardMidi = onMidi; // for testing from the console: shepardMidi([0x99, 36, 100])

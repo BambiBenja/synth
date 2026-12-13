@@ -32,10 +32,29 @@
 
 <section id="keys" class="keys"></section>
 
+<section class="padbox">
+  <div id="pads" class="pads"></div>
+  <div class="padopts">
+    <h2>Drum pads</h2>
+    <p class="dim">Notes 36–51 on channel 10 play pitch classes in rising fifths: right = +fifth, up = three fifths.
+      A major triad is an L (root, right, above that); a minor triad is root, right, and the pad below the root.</p>
+    <label>Listen to <select id="listen">
+      <option value="both">Keys (ch 1) and pads (ch 10)</option>
+      <option value="1">Keys only (ch 1)</option>
+      <option value="10">Pads only (ch 10)</option>
+    </select></label>
+    <label>Bottom-left pad <select id="pad-root"></select></label>
+    <label><input type="checkbox" id="pad-velocity"> Pads use velocity (off = fixed level)</label>
+    <h3>MIDI monitor</h3>
+    <p id="aftertouch" class="dim">No aftertouch seen yet.</p>
+    <pre id="monitor" class="monitor"></pre>
+  </div>
+</section>
+
 <section id="controls" class="controls"></section>
 
 <footer>
-  <p>CC numbers are shown next to each control; CC64 is sustain, pitch bend works, CC120/123 stop all notes.
+  <p>CC numbers are shown next to each control; CC64 is sustain, pitch bend works, CC120/123 stop all notes, aftertouch (poly or channel) swells the note.
     Source: <a href="https://github.com/BambiBenja/synth/tree/main/instruments/shepard">instruments/shepard</a> (Rust + FunDSP, compiled to WebAssembly).</p>
 </footer>
 <script type="module" src="main.js"></script>

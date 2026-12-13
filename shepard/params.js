@@ -25,6 +25,8 @@ export const PARAMS = [
     help: 'Higher partials die away faster, like a struck string (decay rate per second at 1 kHz).' },
   { id: 15, key: 'spin', label: 'Spin', group: 'Motion', min: -3, max: 3, def: 0, step: 0.01, unit: 'st/s', cc: 81,
     help: 'Continuously transposes everything: the endless Risset glissando. Double-click to reset.' },
+  { id: 17, key: 'aftertouch', label: 'Aftertouch depth', group: 'Motion', min: 0, max: 2, def: 1, step: 0.01,
+    help: 'How much pressure (aftertouch) boosts a note: gain × (1 + depth × pressure).' },
   { id: 16, key: 'bend', label: 'Bend range', group: 'Motion', min: 0, max: 12, def: 2, step: 1, unit: 'st' },
   { id: 13, key: 'reverb', label: 'Reverb', group: 'Output', min: 0, max: 1, def: 0.25, step: 0.01, cc: 91 },
   { id: 14, key: 'volume', label: 'Volume', group: 'Output', min: 0, max: 1, def: 0.7, step: 0.01, cc: 7 },

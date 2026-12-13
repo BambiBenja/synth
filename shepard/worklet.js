@@ -33,6 +33,8 @@ class ShepardProcessor extends AudioWorkletProcessor {
       case 'noteon': ex.note_on(m.note, m.velocity); break;
       case 'noteoff': ex.note_off(m.note); break;
       case 'param': ex.set_param(m.id, m.value); break;
+      case 'polypressure': ex.poly_pressure(m.note, m.value); break;
+      case 'pressure': ex.channel_pressure(m.value); break;
       case 'bend': ex.pitch_bend(m.value); break;
       case 'sustain': ex.sustain(m.down ? 1 : 0); break;
       case 'panic': ex.all_notes_off(); break;
