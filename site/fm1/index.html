@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM-1 player – synth.benja.at</title>
+<!-- The converted firmwares use shared wasm memory, which browsers allow only on a cross-origin isolated page.
+     GitHub Pages can't send the two headers for that, so this service worker adds them (and reloads once). -->
+<script src="coi-serviceworker.js"></script>
+<style>
+  :root { --bg: #111; --panel: #1b1b1d; --line: #333; --fg: #eee; --dim: #888; --accent: #7cc4ff; --on: #ffb347; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; background: var(--bg); color: var(--fg); line-height: 1.4; }
+  a { color: var(--accent); }
+  h1 { font-size: 1.3rem; font-weight: 600; margin: 0 0 0.6rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 0.8rem; }
+  button, select, input { font: inherit; color: var(--fg); background: #222; border: 1px solid #444; border-radius: 5px; padding: 0.25em 0.6em; }
+  button { cursor: pointer; }
+  button:hover { border-color: #777; }
+  button.on, button.down { background: #3a2a12; border-color: var(--on); }
+  .dim { color: var(--dim); }
+  .ok { color: #7d7; } .err { color: #f77; }
+  .layout { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
+  .device { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; width: 100%; max-width: 760px; }
+  .top { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  canvas#screen { width: 320px; height: 320px; background: #000; border-radius: 6px; image-rendering: pixelated; flex: none; }
+  .controls { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 260px; }
+  .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  .btns button { font-size: 0.8rem; padding: 0.45em 0.2em; touch-action: none; user-select: none; }
+  .encs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  .enc { background: #222; border: 1px solid #444; border-radius: 6px; padding: 0.25rem; text-align: center; font-size: 0.75rem; user-select: none; touch-action: none; cursor: ns-resize; }
+  .enc .row { display: flex; justify-content: space-between; }
+  .enc button { padding: 0 0.5em; font-size: 0.8rem; }
+  .keys { position: relative; height: 90px; margin-top: 0.8rem; user-select: none; touch-action: none; }
+  .key { position: absolute; top: 0; border: 1px solid #555; border-radius: 0 0 4px 4px; }
+  .key.w { background: #ddd; height: 90px; z-index: 1; }
+  .key.b { background: #222; height: 55px; z-index: 2; }
+  .key.down { background: var(--on) !important; }
+  .side { flex: 1; min-width: 320px; max-width: 640px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.2rem 0.4rem; border-bottom: 1px solid #2a2a2a; }
+  td.src { font-family: ui-monospace, monospace; }
+  tr.learning td { background: #2c2410; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 0.8rem; padding: 0.5rem 0.7rem; }
+  legend { color: var(--dim); }
+  label { margin-right: 0.8rem; white-space: nowrap; }
+  input[type=number] { width: 4.5em; }
+  #monitor { font-family: ui-monospace, monospace; font-size: 0.85rem; min-height: 1.3em; }
+  #log { font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--dim); max-height: 6em; overflow: auto; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>FM-1 player</h1>
+<div class="bar">
+  <select id="fw"></select>
+  <button id="start">Switch on</button>
+  <label>MIDI input <select id="midiin"></select></label>
+  <span id="midistatus" class="dim"></span>
+  <a href="../">synth.benja.at</a>
+</div>
+<p id="status" class="dim">Open-source FM-1 firmwares, converted for the browser by <a href="https://thefirmwarehub.com/convert/">The Firmware Hub</a>, played here with a MIDI controller. Choose one and switch on.</p>
+
+<div class="layout">
+  <div class="device">
+    <div class="top">
+      <canvas id="screen" width="320" height="320"></canvas>
+      <div class="controls">
+        <div class="btns" id="btns"></div>
+        <div class="encs" id="encs"></div>
+        <label>Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      </div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <p class="dim" id="credit"></p>
+  </div>
+
+  <div class="side">
+    <fieldset>
+      <legend>Keys and pads</legend>
+      <div>
+        <label>Notes go to
+          <select id="midimode">
+            <option value="fm1">the FM-1's keys</option>
+            <option value="keys">the firmware as MIDI (keys only)</option>
+            <option value="raw">the firmware as MIDI (everything)</option>
+          </select></label>
+        <label id="outchwrap">on channel <select id="outch"></select></label>
+      </div>
+      <div>
+        <label>Keys channel <select id="keysch"></select></label>
+        <label>Mapping
+          <select id="keymode">
+            <option value="pitch">same pitch (F3 = lowest FM-1 key)</option>
+            <option value="colour">by colour, like the VIBE (C = lowest FM-1 key)</option>
+          </select></label>
+        <label>Transpose <input id="transpose" type="number" min="-48" max="48" step="1"></label>
+      </div>
+      <div>
+        <label>Pads channel <select id="padsch"></select></label>
+        <label>first pad note <input id="padsnote" type="number" min="0" max="127"></label>
+        <label>play FM-1 keys from key <input id="padskey" type="number" min="0" max="26"></label>
+      </div>
+      <p class="dim" style="margin:0.3rem 0 0">"Keys only" sends the keys channel to the firmware's own MIDI input at the right pitch (on the channel chosen here), while pads, buttons and knobs still press FM-1 controls. "Everything" hands notes, bend, aftertouch and unmapped CCs to the firmware's own MIDI input; only firmwares that read MIDI respond. Mapped buttons and knobs below work in every mode. Mode and channel are kept per firmware. MONK-1 starts in "keys only", since it sings only from MIDI notes or real key pressure; SLOOP sends on channel 4, which plays its selected track like its own keys.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Buttons and knobs</legend>
+      <div id="monitor" class="dim">Last MIDI message: –</div>
+      <table><thead><tr><th>FM-1 control</th><th>From</th><th></th></tr></thead><tbody id="map"></tbody></table>
+      <div class="bar" style="margin-top:0.5rem">
+        <button id="export">Export</button>
+        <button id="import">Import</button>
+        <button id="reset">Reset to the default</button>
+        <input id="importfile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="dim" style="margin:0">Learn: click it, then press a button or turn a knob on your controller. Knobs that send 0–127 turn the endless FM-1 encoders by the difference.</p>
+    </fieldset>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script type="module" src="player.js"></script>
+</body>
+</html>

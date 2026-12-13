@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Fetch the converted FM-1 firmwares listed in fm1/firmwares.txt from The Firmware Hub's conversion library
+# and put them into <out>/<id>/ (the .wasm, its manifest, LICENSE, README.txt and SOURCE.tar.gz, the complete
+# corresponding source the GPL asks for), plus <out>/index.json for the player.
+#   fm1/fetch.sh dist/fm1/fw
+# Downloads are cached in .cache/fm1/ (delete it to refresh).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="$1"
+cache=.cache/fm1
+mkdir -p "$cache" "$out"
+lib="$cache/library.json"
+[ -s "$lib" ] || curl -fsSL "https://thefirmwarehub.com/api/convert/library" -o "$lib"
+
+ids=$(grep -vE '^\s*(#|$)' fm1/firmwares.txt)
+for id in $ids; do
+  zip="$cache/$id.zip"
+  [ -s "$zip" ] || curl -fsSL "https://thefirmwarehub.com/api/convert/lib?id=$id" -o "$zip"
+  rm -rf "$out/$id"; mkdir -p "$out/$id"
+  unzip -q -o "$zip" -x '*.vibe.aot' -d "$out/$id"
+  mv "$out/$id/$id.wasm" "$out/$id/firmware.wasm"
+done
+
+python3 -I - "$lib" "$out" $ids <<'EOF'
+import json, sys
+lib = {f['id']: f for f in json.load(open(sys.argv[1]))['library']}
+out, ids = sys.argv[2], sys.argv[3:]
+items = []
+for i in ids:
+    f = lib.get(i, {})
+    if f.get('licence', 'unknown') == 'unknown':
+        sys.exit(f'{i}: licence unknown, not redistributing it')
+    items.append({k: f.get(k) for k in ('id', 'name', 'author', 'version', 'licence', 'source', 'commit')})
+items.sort(key=lambda f: f['name'].lower())
+json.dump(items, open(f'{out}/index.json', 'w'), indent=1)
+print(f'FM-1 firmwares: {len(items)}')
+EOF

@@ -11,7 +11,8 @@ instruments/<name>/     one crate per instrument
   src/                  Rust DSP, exported to wasm through a tiny C ABI (no wasm-bindgen)
   web/                  page, AudioWorklet processor and UI for that instrument
 shared/web/             JS shared by all instruments (WebMIDI, computer/on-screen keyboard)
-site/                   root index page and the WebMIDI test page
+site/                   root index page, the WebMIDI test page and the FM-1 player (site/fm1/)
+fm1/                    list of converted FM-1 firmwares for the player and the script that fetches them
 build.sh                builds all instruments and assembles dist/
 deploy.sh               builds from a clean main and pushes dist/ to the gh-pages branch
 ```
@@ -47,3 +48,9 @@ loads `<name>.wasm`; `build.sh` picks it up automatically. Add a link to `site/i
   12 or 24 dB/oct) moved by its own ADSR, key tracking, velocity and aftertouch, then an amplitude ADSR. The page
   is laid out as the signal path, with animated pictures: the raw waveform, the harmonics before and after the
   filter under the live filter curve, both envelopes with a dot following the last note, and a live oscilloscope.
+- **fm1** (`site/fm1/`, no Rust): plays open-source FM-1 firmwares converted to VIBE FM `.wasm` by
+  [The Firmware Hub](https://thefirmwarehub.com/convert/). The firmware runs in an AudioWorklet, its screen is sent
+  only when it changes, and MIDI from a controller presses the FM-1's own keys, buttons and encoders (mapping with
+  learn, kept in the browser) or goes to the firmware's MIDI input. `fm1/fetch.sh` (run by `build.sh`) downloads the
+  firmwares listed in `fm1/firmwares.txt` and serves each one's LICENSE and complete source next to it.
+  `coi-serviceworker.js` (MIT) makes the page cross-origin isolated, which the shared wasm memory needs.

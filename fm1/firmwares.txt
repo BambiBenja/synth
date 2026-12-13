@@ -1,0 +1,11 @@
+# Converted FM-1 firmwares served by the FM-1 player (site/fm1/), one hub conversion-library id per line.
+# fm1/fetch.sh downloads each from thefirmwarehub.com/api/convert/lib?id=<id> and keeps its LICENSE and
+# SOURCE.tar.gz next to the .wasm. Only firmwares whose licence allows redistribution (GPL, MPL, MIT).
+monk
+fmlarynx
+frodhes
+setbfree
+sloop
+x0x
+felucca
+fmini
