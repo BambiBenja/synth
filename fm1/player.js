@@ -46,7 +46,7 @@ const FM1_KEY_EVENT = Array.from({ length: FM1_KEYS }, (_, k) => {
 
 // ---------------------------------------------------------------- settings
 const DEFAULT = {
-  modeByFw: {}, outChByFw: {}, keysCh: 1, keyMode: 'pitch', transpose: 0, padsCh: 10, padsNote: 36, padsKey: 0,
+  modeByFw: {}, outChByFw: {}, keysCh: 1, keyMode: 'pitch', transpose: 0, padsCh: 10, padsNote: 36, padsKey: 0, knobSpeed: 1,
   map: {
     'KNOB 1': { k: 'cc', ch: -1, n: 20 }, 'KNOB 2': { k: 'cc', ch: -1, n: 21 }, 'KNOB 3': { k: 'cc', ch: -1, n: 22 },
     'KNOB 4': { k: 'cc', ch: -1, n: 23 }, SELECT: { k: 'cc', ch: -1, n: 24 }, ALGORITHM: { k: 'cc', ch: -1, n: 25 },
@@ -284,7 +284,7 @@ function vibeKey(j, vel, srcKey) {   // colour mode: VIBE key j as the adapter m
 
 // ---------------------------------------------------------------- MIDI
 let learning = null;
-const lastCC = new Map();
+const lastCC = new Map(), knobAcc = new Map();
 const srcText = (s) => (s ? `${s.k === 'cc' ? 'CC' : 'Note'} ${s.n}${s.ch < 0 ? '' : ` ch ${s.ch + 1}`}` : '–');
 function targetFor(k, ch, n) {
   for (const [t, s] of Object.entries(S.map)) if (s && s.k === k && s.n === n && (s.ch < 0 || s.ch === ch)) return t;
@@ -307,7 +307,11 @@ function onMidi(data) {
     const key = ch + ':' + n, last = lastCC.get(key);
     lastCC.set(key, v);
     if (t === 'VOLUME') { $('vol').value = v / 127; $('vol').oninput(); return; }
-    if (last !== undefined) turn(t, v - last);
+    if (last !== undefined) {   // the knob speed: fractions add up until they make a whole detent
+      const acc = (knobAcc.get(t) || 0) + (v - last) * (S.knobSpeed || 1), whole = Math.trunc(acc);
+      knobAcc.set(t, acc - whole);
+      turn(t, whole);
+    }
     return;
   }
   const keysCh = !S.keysCh || ch === S.keysCh - 1, padsCh = S.padsCh && ch === S.padsCh - 1;
@@ -436,8 +440,9 @@ function chOptions(sel, withAll) {
 chOptions($('keysch'), true); chOptions($('padsch'), false);
 function drawSettings() {
   $('midimode').value = midiMode(); $('outch').value = outCh(); $('outchwrap').hidden = midiMode() === 'fm1'; $('keysch').value = S.keysCh; $('keymode').value = S.keyMode;
-  $('transpose').value = S.transpose; $('padsch').value = S.padsCh; $('padsnote').value = S.padsNote; $('padskey').value = S.padsKey;
+  $('transpose').value = S.transpose; $('knobspeed').value = S.knobSpeed || 1; $('padsch').value = S.padsCh; $('padsnote').value = S.padsNote; $('padskey').value = S.padsKey;
 }
+$('knobspeed').onchange = () => { S.knobSpeed = +$('knobspeed').value; knobAcc.clear(); save(); };
 $('midimode').onchange = () => { S.modeByFw[fwId()] = $('midimode').value; save(); drawSettings(); };
 $('outch').onchange = () => { S.outChByFw[fwId()] = +$('outch').value; save(); };
 for (let c = 1; c <= 16; c++) $('outch').add(new Option(String(c), c));

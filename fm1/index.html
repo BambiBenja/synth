@@ -125,6 +125,11 @@
 
     <fieldset>
       <legend>Buttons and knobs</legend>
+      <div><label>Knob speed (not MASTER)
+        <select id="knobspeed">
+          <option value="0.0625">1/16 – a detent per 16 values</option><option value="0.125">1/8</option><option value="0.25">1/4</option>
+          <option value="0.5">1/2</option><option value="1">1 – a detent per value</option><option value="2">2</option>
+        </select></label></div>
       <div id="monitor" class="dim">Last MIDI message: –</div>
       <table><thead><tr><th>FM-1 control</th><th>From</th><th></th></tr></thead><tbody id="map"></tbody></table>
       <div class="bar" style="margin-top:0.5rem">
