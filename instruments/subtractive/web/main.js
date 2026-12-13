@@ -279,6 +279,7 @@ function harmonics() {
 const SR = 48000;
 const resonanceK = (r) => 2 * Math.pow(0.025, Math.max(0, Math.min(1, r)));
 function filterGain(hz, cutoff) {
+  if (!values.filteron) return 1;
   const sr = ctx?.sampleRate ?? SR;
   if (hz >= sr / 2) return 0;
   const W = Math.tan((Math.PI * hz) / sr) / Math.tan((Math.PI * Math.min(cutoff, sr * 0.45)) / sr);
@@ -415,6 +416,10 @@ function drawSpectrum() {
   g.stroke();
   g.lineWidth = 1;
   // cutoff marker
+  if (!values.filteron) {
+    g.fillStyle = FILTER;
+    g.fillText('filter off: everything passes', X(1000), Y(0) - 6);
+  } else {
   g.setLineDash([4, 4]);
   g.strokeStyle = FILTER + 'aa';
   g.beginPath(); g.moveTo(X(cutoff), top); g.lineTo(X(cutoff), bottom); g.stroke();
@@ -423,6 +428,7 @@ function drawSpectrum() {
   const label = `cutoff ${cutoff >= 1000 ? (cutoff / 1000).toFixed(2) + ' kHz' : Math.round(cutoff) + ' Hz'}`;
   g.textAlign = X(cutoff) > right - 90 ? 'right' : 'left';
   g.fillText(label, X(cutoff) + (g.textAlign === 'left' ? 5 : -5), top + 12);
+  }
   g.textAlign = 'left';
   g.fillStyle = '#aaa';
   g.fillText(`note ${noteName(note)}${Math.floor(note / 12) - 1} = ${f0.toFixed(1)} Hz`, left + 6, top + 12);
@@ -618,12 +624,22 @@ function drawOutSpectrum() {
   g.fillText(playing ? `note ${noteName(engine.note)}${Math.floor(engine.note / 12) - 1}, measured live` : 'play a note', left + 6, top + 12);
 }
 
+function showBypass() {
+  const off = { spectrum: false, fenv: !values.filteron || !values.fenvon, aenv: !values.ampenvon };
+  for (const [id, o] of Object.entries(off)) $(id).classList.toggle('off', o);
+  document.querySelector('[data-stage=filter]').classList.toggle('bypassed', !values.filteron);
+  document.querySelector('[data-stage=amp]').classList.toggle('bypassed', !values.ampenvon);
+}
+
 function frame() {
+  showBypass();
   drawWave();
   drawSpectrum();
-  drawEnvelope('fenv', values.fattack, values.fdecay, values.fsustain, values.frelease, 'cutoff over time',
+  if (values.filteron && values.fenvon) drawEnvelope('fenv', values.fattack, values.fdecay, values.fsustain, values.frelease, 'cutoff over time',
     `peak: cutoff ${values.envamt >= 0 ? '+' : ''}${values.envamt.toFixed(1)} oct`);
-  drawEnvelope('aenv', values.attack, values.decay, values.sustain, values.release, 'loudness over time');
+  else { const { g } = canvas2d('fenv'); g.fillStyle = '#777'; g.fillText(values.filteron ? 'filter envelope off: the cutoff stays put' : 'filter off', 8, 16); }
+  if (values.ampenvon) drawEnvelope('aenv', values.attack, values.decay, values.sustain, values.release, 'loudness over time');
+  else drawEnvelope('aenv', 0.002, 0.005, 1, 0.01, 'envelope off: on while the key is held, then silence');
   drawScope();
   drawOutSpectrum();
   requestAnimationFrame(frame);

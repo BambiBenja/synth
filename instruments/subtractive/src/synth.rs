@@ -45,8 +45,11 @@ pub enum Param {
     Reverb = 24,
     Volume = 25,
     Sine = 26,
+    FilterOn = 27,
+    FilterEnvOn = 28,
+    AmpEnvOn = 29,
 }
-pub const PARAM_COUNT: usize = 27;
+pub const PARAM_COUNT: usize = 30;
 
 /// Default values, indexed by `Param`.
 pub const DEFAULTS: [f32; PARAM_COUNT] = [
@@ -77,6 +80,9 @@ pub const DEFAULTS: [f32; PARAM_COUNT] = [
     0.15,  // reverb mix 0..1
     0.7,   // master volume 0..1
     0.0,   // sine level
+    1.0,   // filter on (0 = bypassed: the raw mix goes straight through)
+    1.0,   // filter envelope on (0 = cutoff does not move)
+    1.0,   // amp envelope on (0 = plain on/off gate)
 ];
 
 const MAX_CUTOFF_RATIO: f32 = 0.45; // of the sample rate
@@ -458,7 +464,8 @@ impl Synth {
         let four_pole = self.p(Param::Slope) >= 0.5;
         let k = resonance_k(self.p(Param::Resonance));
         let base_cutoff = self.p(Param::Cutoff).max(20.0);
-        let env_amt = self.p(Param::EnvAmount);
+        let filter_on = self.p(Param::FilterOn) >= 0.5;
+        let env_amt = if self.p(Param::FilterEnvOn) >= 0.5 { self.p(Param::EnvAmount) } else { 0.0 };
         let key_track = self.p(Param::KeyTrack);
         let vel_amt = self.p(Param::VelToCutoff);
         let at_amt = self.p(Param::Aftertouch);
@@ -468,12 +475,17 @@ impl Synth {
             self.p(Param::FSustain).clamp(0.0, 1.0),
             self.p(Param::FRelease).max(0.005),
         );
-        let (aa, ad, as_, ar) = (
-            self.p(Param::Attack).max(0.001),
-            self.p(Param::Decay).max(0.005),
-            self.p(Param::Sustain).clamp(0.0, 1.0),
-            self.p(Param::Release).max(0.005),
-        );
+        let (aa, ad, as_, ar) = if self.p(Param::AmpEnvOn) >= 0.5 {
+            (
+                self.p(Param::Attack).max(0.001),
+                self.p(Param::Decay).max(0.005),
+                self.p(Param::Sustain).clamp(0.0, 1.0),
+                self.p(Param::Release).max(0.005),
+            )
+        } else {
+            // Plain gate: full level while the key is held (with a few ms of fade to avoid clicks).
+            (0.002, 0.005, 1.0, 0.01)
+        };
         let bend = self.bend * self.p(Param::BendRange);
         let channel_pressure = self.channel_pressure;
         // Keep the mix level roughly constant whatever the source levels are.
@@ -545,7 +557,9 @@ impl Synth {
                     x = soft_clip(x * drive_gain) * drive_comp * 1.5;
                 }
                 g += dg;
-                let y = if four_pole {
+                let y = if !filter_on {
+                    x
+                } else if four_pole {
                     let y1 = v.svf[0].tick(x, g, K_FIRST_STAGE, kind);
                     v.svf[1].tick(y1, g, k, kind)
                 } else {
