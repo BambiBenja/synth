@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch the converted FM-1 firmwares listed in fm1/firmwares.txt from The Firmware Hub's conversion library
 # and put them into <out>/<id>/ (the .wasm, its manifest, LICENSE, README.txt and SOURCE.tar.gz, the complete
-# corresponding source the GPL asks for), plus <out>/index.json for the player.
+# corresponding source the GPL asks for), its README as help.md, plus <out>/index.json for the player.
 #   fm1/fetch.sh dist/fm1/fw
 # Downloads are cached in .cache/fm1/ (delete it to refresh).
 set -euo pipefail
@@ -19,6 +19,8 @@ for id in $ids; do
   rm -rf "$out/$id"; mkdir -p "$out/$id"
   unzip -q -o "$zip" -x '*.vibe.aot' -d "$out/$id"
   mv "$out/$id/$id.wasm" "$out/$id/firmware.wasm"
+  # its own README (from its source) as the player's help page
+  tar -xzOf "$out/$id/SOURCE.tar.gz" "firmware/$id/upstream/README.md" > "$out/$id/help.md" 2>/dev/null || rm -f "$out/$id/help.md"
 done
 
 python3 -I - "$lib" "$out" $ids <<'EOF'
