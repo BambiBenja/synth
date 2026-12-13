@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subtractive – synth.benja.at</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><a href="../">synth</a> / Subtractive</h1>
+  <p class="intro">Start with a sound full of harmonics, then carve it with a filter. The sound flows from top to bottom:
+    <b>oscillators</b> make a buzzy wave, the <b>filter</b> removes part of its harmonics, the <b>amplifier</b> shapes how loud
+    it is over time. Every picture moves while you play. Hover a control for details.</p>
+</header>
+
+<section class="bar">
+  <button id="start" class="primary">Start audio + MIDI</button>
+  <label>MIDI input <select id="midi-input"><option value="all">All inputs</option></select></label>
+  <label>Preset <select id="preset"><option value="">choose…</option></select></label>
+  <button id="reset">Reset</button>
+  <button id="panic">All notes off</button>
+  <span class="voices">voices: <b id="voices">0</b></span>
+</section>
+<p id="status"></p>
+<p id="midi-status"></p>
+
+<section id="keys" class="keys"></section>
+
+<section class="stage" data-stage="osc">
+  <h2><span class="num">1</span> Oscillators <small>make a sound full of harmonics</small></h2>
+  <div class="cols">
+    <div id="ctl-osc" class="ctl"></div>
+    <figure>
+      <canvas id="wave"></canvas>
+      <figcaption>Two cycles of the raw wave. Mix the sources and watch the shape change.
+        With detune, the two copies slide past each other.</figcaption>
+    </figure>
+  </div>
+</section>
+<div class="arrow">↓ the raw wave goes into the filter</div>
+
+<section class="stage" data-stage="filter">
+  <h2><span class="num">2</span> Filter <small>remove part of the harmonics</small></h2>
+  <figure class="wide">
+    <canvas id="spectrum"></canvas>
+    <figcaption>Each bar is one harmonic of the note you play: <span class="k-before">grey = before the filter</span>,
+      <span class="k-after">blue = after</span>. The yellow line is the filter: how much of each frequency it lets through.
+      Watch the envelope push it to the right and let it fall back.</figcaption>
+  </figure>
+  <div class="cols">
+    <div id="ctl-filter" class="ctl"></div>
+    <div>
+      <h3>Filter envelope <small>moves the cutoff over time</small></h3>
+      <div id="ctl-fenv" class="ctl"></div>
+      <canvas id="fenv" class="env"></canvas>
+    </div>
+  </div>
+</section>
+<div class="arrow">↓ the filtered wave goes into the amplifier</div>
+
+<section class="stage" data-stage="amp">
+  <h2><span class="num">3</span> Amplifier <small>shape the loudness over time</small></h2>
+  <div class="cols">
+    <div id="ctl-amp" class="ctl"></div>
+    <canvas id="aenv" class="env"></canvas>
+  </div>
+</section>
+<div class="arrow">↓ out to the speakers</div>
+
+<section class="stage" data-stage="out">
+  <h2><span class="num">4</span> Output <small>what you actually hear</small></h2>
+  <figure class="wide">
+    <canvas id="scope"></canvas>
+    <figcaption><span class="k-before">Grey: the raw wave from step 1.</span> <span class="k-after">Blue: the real output, measured live.</span>
+      Lower the cutoff and see the sharp corners get rounded off. That rounding is the high harmonics going missing.</figcaption>
+  </figure>
+  <div class="cols">
+    <div id="ctl-out" class="ctl"></div>
+    <div class="ctl">
+      <label>Listen to <select id="listen">
+        <option value="both">Keys (ch 1) and pads (ch 10)</option>
+        <option value="1">Keys only (ch 1)</option>
+        <option value="10">Pads only (ch 10)</option>
+      </select></label>
+      <label>Pads play <select id="pad-octave"></select></label>
+      <p class="dim">The 16 pads (notes 36–51 on channel 10) play 16 chromatic notes upwards from the bottom-left pad.
+        Mod wheel and CC74 move the cutoff; aftertouch opens the filter; CC64 is sustain.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Source: <a href="https://github.com/BambiBenja/synth/tree/main/instruments/subtractive">instruments/subtractive</a>
+    (Rust + FunDSP, compiled to WebAssembly). Oscillators are band-limited (PolyBLEP); the filter is a
+    state-variable filter, doubled for 24 dB/oct.</p>
+</footer>
+<script type="module" src="main.js"></script>
+</body>
+</html>
