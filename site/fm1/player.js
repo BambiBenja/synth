@@ -129,6 +129,7 @@ async function start() {
   status(`Loading ${fw.name} …`);
   const [module, store] = await Promise.all([WebAssembly.compileStreaming(fetch(`fw/${id}/firmware.wasm`)), storeLoad(id)]);
   current = fw; labels = [];
+  keyEls.forEach((el, k) => el.classList.toggle('off', !dinghy() && !FM1_KEY_EVENT[k]));
   const n = new AudioWorkletNode(ctx, 'fm1', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { module, store } });
   n.port.onmessage = (e) => fromWorklet(e.data);
   n.connect(gain);
@@ -256,18 +257,23 @@ function turn(name, steps) {
   if (e && steps) { send(EV.ENCODER, e.id, 0, steps); spin(name, steps); }
 }
 const keyHeld = new Map();   // source key -> event sent
+// Dinghy-family firmwares (the converter's fm1_dinghy.c) take the VIBE keys as MIDI notes (key j = note 48 + j), not as
+// FM-1 keys by colour: there, FM-1 key k is sent as MIDI note 53 + k, over the whole MIDI range
+const dinghy = () => (current || library.find((f) => f.id === fwId()) || {}).family === 'dinghy';
 function fm1Key(k, vel, srcKey) {
   if (vel > 0) {
-    const ev = k >= 0 && k < FM1_KEYS ? FM1_KEY_EVENT[k] : null;
+    const n = FM1_LOW + k;
+    const ev = dinghy() ? (n >= 0 && n < 128 ? { type: EV.MIDI, id: 0, midi: (on) => (on ? 0x90 : 0x80) | n << 8 | (on ? Math.max(1, Math.round(vel * 127)) : 0) << 16 } : null)
+      : k >= 0 && k < FM1_KEYS ? FM1_KEY_EVENT[k] : null;
     if (!ev) return;
     keyHeld.set(srcKey, { ev, k });
-    send(ev.type, ev.id, 1, vel);
+    if (ev.midi) send(EV.MIDI, 0, 0, 0, ev.midi(true)); else send(ev.type, ev.id, 1, vel);
     keyEls[k] && keyEls[k].classList.add('down');
   } else {
     const h = keyHeld.get(srcKey);
     if (!h) return;
     keyHeld.delete(srcKey);
-    send(h.ev.type, h.ev.id, 0, 0);
+    if (h.ev.midi) send(EV.MIDI, 0, 0, 0, h.ev.midi(false)); else send(h.ev.type, h.ev.id, 0, 0);
     keyEls[h.k] && keyEls[h.k].classList.remove('down');
   }
 }

@@ -26,7 +26,7 @@ for id in $ids; do
 done
 
 python3 -I - "$lib" "$play" "$out" $ids <<'EOF'
-import json, re, sys
+import json, re, sys, tarfile
 lib = {f['id']: f for f in json.load(open(sys.argv[1]))['library']}
 play = {f['name'].lower(): f for f in json.load(open(sys.argv[2]))}
 out, ids = sys.argv[3], sys.argv[4:]
@@ -40,6 +40,12 @@ for i in ids:
     item['description'] = re.sub(r'\s*–\s*FM-1 firmware, converted.*$', '', p.get('description') or '')
     item['kind'] = p.get('kind') or 'other'
     item['installs'] = p.get('installs') or 0
+    try:   # the converter's family (felucca, dinghy, fm1base): Dinghy's adapter turns the VIBE keys into MIDI notes
+        with tarfile.open(f'{out}/{i}/SOURCE.tar.gz') as t:
+            conf = t.extractfile(f'firmware/{i}/fm1.conf').read().decode()
+        item['family'] = re.search(r'^FAMILY=(\w+)', conf, re.M).group(1)
+    except Exception:
+        item['family'] = ''
     items.append(item)
 items.sort(key=lambda f: f['name'].lower())
 json.dump(items, open(f'{out}/index.json', 'w'), indent=1)
