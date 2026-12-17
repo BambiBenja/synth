@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM-1 player – synth.benja.at</title>
+<!-- The converted firmwares use shared wasm memory, which browsers allow only on a cross-origin isolated page.
+     GitHub Pages can't send the two headers for that, so this service worker adds them (and reloads once). -->
+<script src="coi-serviceworker.js"></script>
+<style>
+  :root { --bg: #111; --panel: #1b1b1d; --line: #333; --fg: #eee; --dim: #888; --accent: #7cc4ff; --on: #ffb347; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; background: var(--bg); color: var(--fg); line-height: 1.4; }
+  a { color: var(--accent); }
+  h1 { font-size: 1.3rem; font-weight: 600; margin: 0 0 0.6rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 0.8rem; }
+  button, select, input { font: inherit; color: var(--fg); background: #222; border: 1px solid #444; border-radius: 5px; padding: 0.25em 0.6em; }
+  button { cursor: pointer; }
+  button:hover { border-color: #777; }
+  button.on, button.down { background: #3a2a12; border-color: var(--on); }
+  .dim { color: var(--dim); }
+  .ok { color: #7d7; } .err { color: #f77; }
+  .layout { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: flex-start; }
+  .device { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; width: 100%; max-width: 760px; }
+  .fm1 { position: relative; width: 100%; aspect-ratio: 1000 / 640; background: #3a3d42; border-radius: 4.4% / 6.9%; user-select: none; touch-action: none; }
+  .fm1 > * { position: absolute; }
+  .tray { background: #26282c; border-radius: 14px; }
+  canvas#screen { background: #000; border-radius: 6px; }
+  .knob { border-radius: 50%; background: #1f2124; border: 2px solid #44474c; box-shadow: 0 0 0 5px #26282c; cursor: ns-resize; }
+  .knob i { position: absolute; left: 50%; top: 8%; width: 3px; height: 34%; margin-left: -1.5px; background: #ddd; border-radius: 2px; transform-origin: 50% 124%; }
+  .cap { font-size: clamp(8px, 1.3vw, 11px); color: #e8e8ea; text-align: center; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  .fbtn { background: #2e3135; border: 1.5px solid #4a4d52; border-radius: 9px; color: #e8e8ea; font-size: clamp(8px, 1.3vw, 12px); padding: 0; display: grid; place-items: center; cursor: pointer; }
+  .fbtn.down, .knob.down { border-color: var(--on); background: #3a2a12; }
+  .fkey { border-radius: 999px; cursor: pointer; }
+  .fkey.w { background: #d9dadc; } .fkey.b { background: #c9cacd; }
+  .fkey.down { background: var(--on) !important; }
+  .fkey.off { opacity: 0.3; }
+  .extra { margin-top: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; font-size: 0.85rem; }
+  .extra button { font-size: 0.8rem; }
+  #pick { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  dialog#picker { width: min(1100px, 94vw); height: min(86vh, 900px); background: #161618; color: var(--fg); border: 1px solid #444; border-radius: 12px; padding: 0.8rem; display: none; flex-direction: column; gap: 0.5rem; }
+  dialog#picker[open] { display: flex; }
+  dialog#picker::backdrop { background: rgba(0, 0, 0, 0.6); }
+  .phead { display: flex; gap: 0.5rem; }
+  .phead input { flex: 1; font-size: 1.05rem; padding: 0.4em 0.6em; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .kinds button { font-size: 0.8rem; border-radius: 999px; }
+  .plist { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.45rem; align-content: start; }
+  .tile { text-align: left; background: #1f1f22; border: 1px solid #333; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; font: inherit; color: inherit; }
+  .tile:hover, .tile.sel { border-color: var(--accent); }
+  .tile.cur { border-color: var(--on); }
+  .tile b { display: block; } .tile .by { color: var(--dim); font-size: 0.8rem; }
+  .tile .d { font-size: 0.8rem; color: #bbb; margin-top: 0.2rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  #help { margin-top: 0.8rem; max-height: 60vh; overflow: auto; background: #161618; border: 1px solid var(--line); border-radius: 8px; padding: 0 0.9rem; font-size: 0.9rem; }
+  #help h1 { font-size: 1.15rem; } #help h2 { font-size: 1.05rem; } #help h3, #help h4 { font-size: 0.95rem; }
+  #help code { background: #222; padding: 0 0.25em; border-radius: 3px; }
+  #help pre { background: #1e1e20; padding: 0.5rem; overflow: auto; }
+  #help table { margin: 0.4rem 0; }
+  #help td, #help th { vertical-align: top; }
+  .side { flex: 1; min-width: 320px; max-width: 640px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.2rem 0.4rem; border-bottom: 1px solid #2a2a2a; }
+  td.src { font-family: ui-monospace, monospace; }
+  tr.learning td { background: #2c2410; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 0.8rem; padding: 0.5rem 0.7rem; }
+  legend { color: var(--dim); }
+  label { margin-right: 0.8rem; white-space: nowrap; }
+  input[type=number] { width: 4.5em; }
+  #monitor { font-family: ui-monospace, monospace; font-size: 0.85rem; min-height: 1.3em; }
+  /* the screen view: only the screen, as big as fits */
+  body.screenview .side, body.screenview #helpbox, body.screenview #extra, body.screenview .fm1 > :not(canvas) { display: none; }
+  body.screenview .device { max-width: min(100%, calc(100vh - 7rem)); margin: 0 auto; padding: 0.4rem; background: none; border: 0; }
+  body.screenview .layout { justify-content: center; }
+  body.screenview .fm1 { aspect-ratio: 1; background: none; }
+  body.screenview canvas#screen { position: static; width: 100% !important; height: 100% !important; }
+  @media (max-width: 760px) { body { padding: 0.5rem; } h1 { display: none; } body.screenview #status { font-size: 0.8rem; } }
+  #log { font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--dim); max-height: 6em; overflow: auto; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>FM-1 player <span class="dim">beta (claude/project-thread-neq6jq, beta-06fef19) · <a href="../fm1/">the live one</a></span></h1>
+<div class="bar">
+  <select id="fw" hidden></select>
+  <button id="pick" title="Choose a firmware (F)">Firmware: <b id="pickname">…</b> ▾</button>
+  <button id="start">Switch on</button>
+  <button id="view" title="Only the screen, big (for a real FM-1 as the panel, e.g. on a phone)">Screen only</button>
+  <label>MIDI input <select id="midiin"></select></label>
+  <span id="midistatus" class="dim"></span>
+  <a href="../">synth.benja.at</a>
+</div>
+<p id="status" class="dim">Open-source FM-1 firmwares, converted for the browser by <a href="https://thefirmwarehub.com/convert/">The Firmware Hub</a>, played here with a MIDI controller. Choose one and switch on.</p>
+
+<div class="layout">
+  <div class="device">
+    <!-- the FM-1's panel, laid out as on the device (positions in a 1000 x 640 box) -->
+    <div class="fm1" id="fm1">
+      <canvas id="screen" width="240" height="240"></canvas>
+    </div>
+    <div class="extra"><span id="extra"></span><label>Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label></div>
+    <p class="dim" id="credit"></p>
+    <details id="helpbox" open><summary>Help for this firmware <span class="dim">(its own README)</span></summary><div id="help"></div></details>
+  </div>
+
+  <div class="side">
+    <fieldset>
+      <legend>Keys and pads</legend>
+      <div>
+        <label>Notes go to
+          <select id="midimode">
+            <option value="fm1">the FM-1's keys</option>
+            <option value="keys">the firmware as MIDI (keys only)</option>
+            <option value="raw">the firmware as MIDI (everything)</option>
+          </select></label>
+        <label id="outchwrap">on channel <select id="outch"></select></label>
+      </div>
+      <div>
+        <label>Keys channel <select id="keysch"></select></label>
+        <label>Mapping
+          <select id="keymode">
+            <option value="pitch">same pitch (F3 = lowest FM-1 key)</option>
+            <option value="shift">semitones from C (C3 = lowest FM-1 key, plays a 4th up)</option>
+            <option value="colour">by colour, like the VIBE (C = lowest FM-1 key)</option>
+          </select></label>
+        <label>Transpose <input id="transpose" type="number" min="-48" max="48" step="1"></label>
+      </div>
+      <div>
+        <label>Pads channel <select id="padsch"></select></label>
+        <label>first pad note <input id="padsnote" type="number" min="0" max="127"></label>
+        <label>play FM-1 keys from key <input id="padskey" type="number" min="0" max="26"></label>
+      </div>
+      <p class="dim" style="margin:0.3rem 0 0">"Keys only" sends the keys channel to the firmware's own MIDI input at the right pitch (on the channel chosen here), while pads, buttons and knobs still press FM-1 controls. "Everything" hands notes, bend, aftertouch and unmapped CCs to the firmware's own MIDI input; only firmwares that read MIDI respond. Mapped buttons and knobs below work in every mode. Mode and channel are kept per firmware. MONK-1 starts in "keys only", since it sings only from MIDI notes or real key pressure; SLOOP sends on channel 4, which plays its selected track like its own keys.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Buttons and knobs</legend>
+      <div><label>Controller
+        <select id="ctrl">
+          <option value="auto">my mapping (an FM-1 with VIBE FM Link: its own layout)</option>
+          <option value="mine">my mapping only</option>
+          <option value="link">VIBE FM Link (FM-1 firmware), every input</option>
+          <option value="tether">Tether (FM-1 firmware) + my mapping for other inputs</option>
+        </select></label></div>
+      <p id="linkinfo" class="dim" style="margin:0.3rem 0" hidden></p>
+      <div id="tscrwrap" hidden><label title="Tether: the FM-1's own screen shows this one. Off: it shows its own (the controls last touched), a lighter link."><input type="checkbox" id="tscreen"> Show this screen on the FM-1</label></div>
+      <div id="monitor" class="dim">Last MIDI message: –</div>
+      <div id="mine">
+      <div><label>Knob speed (not MASTER)
+        <select id="knobspeed">
+          <option value="0.0625">1/16 – a detent per 16 values</option><option value="0.125">1/8</option><option value="0.25">1/4</option>
+          <option value="0.5">1/2</option><option value="1">1 – a detent per value</option><option value="2">2</option>
+        </select></label></div>
+      <table><thead><tr><th>FM-1 control</th><th>From</th><th></th></tr></thead><tbody id="map"></tbody></table>
+      <div class="bar" style="margin-top:0.5rem">
+        <button id="export">Export</button>
+        <button id="import">Import</button>
+        <button id="reset">Reset to the default</button>
+        <input id="importfile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="dim" style="margin:0">Learn: click it, then press a button or turn a knob on your controller. Knobs that send 0–127 turn the endless FM-1 encoders by the difference.</p>
+      </div>
+    </fieldset>
+    <div id="log"></div>
+  </div>
+</div>
+
+<dialog id="picker">
+  <div class="phead">
+    <input id="q" type="search" placeholder="Search name, author or description …" autocomplete="off">
+    <select id="sort"><option value="pop">most installed</option><option value="az">A–Z</option><option value="new">newest</option></select>
+    <button id="pclose" aria-label="Close">✕</button>
+  </div>
+  <div id="kinds" class="kinds"></div>
+  <div id="pcount" class="dim"></div>
+  <div id="plist" class="plist"></div>
+</dialog>
+
+<script type="module" src="player.js?v=beta-06fef19"></script>
+</body>
+</html>
