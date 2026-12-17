@@ -1,6 +1,6 @@
 // Shared WebMIDI helper for all instruments.
 // Usage: const midi = await setupMidi({ select, status, onMessage });
-// `onMessage(bytes)` receives raw MIDI bytes (Uint8Array) from the chosen input(s).
+// `onMessage(bytes, input)` receives raw MIDI bytes (Uint8Array) from the chosen input(s), and the MIDIInput they came from.
 
 export async function setupMidi({ select, status, onMessage }) {
   const say = (text, ok) => {
@@ -33,7 +33,7 @@ export async function setupMidi({ select, status, onMessage }) {
     }
     const chosen = select ? select.value : 'all';
     for (const input of inputs) {
-      input.onmidimessage = chosen === 'all' || chosen === input.id ? (e) => onMessage(e.data) : null;
+      input.onmidimessage = chosen === 'all' || chosen === input.id ? (e) => onMessage(e.data, input) : null;
     }
     say(inputs.length ? `MIDI ready: ${inputs.length} input${inputs.length > 1 ? 's' : ''}.` : 'MIDI ready, but no inputs are connected yet.', inputs.length > 0);
   };
