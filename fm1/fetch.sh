@@ -14,13 +14,17 @@ lib="$cache/library.json"
 play="$cache/player-index.json"   # the hub Web Player's list: descriptions, kinds, installs (for the picker)
 [ -s "$play" ] || curl -fsSL "https://play.thefirmwarehub.com/firmware/index.json" -o "$play"
 
-ids=$(grep -vE '^\s*(#|$)' fm1/firmwares.txt)
+entries=$(grep -vE '^\s*(#|$)' fm1/firmwares.txt)
+ids=$(awk '{print $1}' <<<"$entries")
 for id in $ids; do
   zip="$cache/$id.zip"
   [ -s "$zip" ] || curl -fsSL "https://thefirmwarehub.com/api/convert/lib?id=$id" -o "$zip"
   rm -rf "$out/$id"; mkdir -p "$out/$id"
   unzip -q -o "$zip" -x '*.vibe.aot' -d "$out/$id"
   mv "$out/$id/$id.wasm" "$out/$id/firmware.wasm"
+  # a licence checked by hand (the hub's says unknown): ship its text if the build has no LICENSE
+  lic=$(awk -v id="$id" '$1 == id {print $2}' <<<"$entries")
+  if [ -n "$lic" ] && [ ! -s "$out/$id/LICENSE" ]; then cp "fm1/licences/$lic.txt" "$out/$id/LICENSE"; fi
   # its own README (from its source) as the player's help page
   tar -xzOf "$out/$id/SOURCE.tar.gz" "firmware/$id/upstream/README.md" > "$out/$id/help.md" 2>/dev/null || rm -f "$out/$id/help.md"
 done
@@ -28,14 +32,17 @@ done
 # firmwares converted here (not in the hub's library yet): fm1/local/<id>/ as it is, its meta.json into the index
 for d in fm1/local/*/; do id=$(basename "$d"); rm -rf "$out/$id"; mkdir -p "$out/$id"; cp "$d"/* "$out/$id/"; rm -f "$out/$id/meta.json"; done
 
-python3 -I - "$lib" "$play" "$out" $ids <<'EOF'
+python3 -I - "$lib" "$play" "$out" "$entries" <<'EOF'
 import json, re, sys, tarfile
 lib = {f['id']: f for f in json.load(open(sys.argv[1]))['library']}
 play = {f['name'].lower(): f for f in json.load(open(sys.argv[2]))}
-out, ids = sys.argv[3], sys.argv[4:]
+out = sys.argv[3]
+checked = dict((l.split() + [None])[:2] for l in sys.argv[4].splitlines())   # id -> licence checked by hand
 items = []
-for i in ids:
-    f = lib.get(i, {})
+for i in checked:
+    f = dict(lib.get(i, {}))
+    if checked[i]:
+        f['licence'] = checked[i]
     if f.get('licence', 'unknown') == 'unknown':
         sys.exit(f'{i}: licence unknown, not redistributing it')
     item = {k: f.get(k) for k in ('id', 'name', 'author', 'version', 'licence', 'source', 'commit', 'added')}
