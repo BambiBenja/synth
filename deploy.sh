@@ -15,8 +15,9 @@ pages=$(mktemp -d)
 trap 'git worktree remove --force "$pages"' EXIT
 git fetch -q origin gh-pages
 git worktree add -q "$pages" FETCH_HEAD
-# Replace everything except git metadata, CNAME and .nojekyll.
-find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name CNAME ! -name .nojekyll -exec rm -rf {} +
+# Replace everything except git metadata, CNAME, .nojekyll and beta folders (<name>-beta/, published from a branch
+# by that branch's deploy-beta.sh).
+find "$pages" -mindepth 1 -maxdepth 1 ! -name .git ! -name CNAME ! -name .nojekyll ! -name '*-beta' -exec rm -rf {} +
 cp -r dist/. "$pages/"
 touch "$pages/.nojekyll"
 git -C "$pages" add -A

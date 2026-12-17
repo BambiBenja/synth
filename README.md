@@ -17,7 +17,8 @@ build.sh                builds all instruments and assembles dist/
 deploy.sh               builds from a clean main and pushes dist/ to the gh-pages branch
 ```
 
-The `gh-pages` branch only holds built output (plus `CNAME` and `.nojekyll`). Each instrument is served from
+The `gh-pages` branch only holds built output (plus `CNAME` and `.nojekyll`, and `<name>-beta/` folders that a
+branch publishes for testing with its own `deploy-beta.sh`; `deploy.sh` leaves those alone). Each instrument is served from
 its own folder, e.g. `/shepard/`. Every gh-pages commit names the main commit it was built from.
 
 ## Building
