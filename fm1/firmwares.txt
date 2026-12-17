@@ -2,7 +2,8 @@
 # fm1/fetch.sh downloads each from thefirmwarehub.com/api/convert/lib?id=<id> and keeps its LICENSE and
 # SOURCE.tar.gz next to the .wasm. Only firmwares whose licence allows redistribution (GPL, MPL, MIT).
 # All of the hub's conversion library with a known licence (GPL-3.0, MIT) as of 2026-12-13; the ones with an
-# unknown licence are left out.
+# unknown licence are left out, unless their licence was checked by hand in their source: then it follows the id
+# ("<id> <licence>"), and fm1/licences/<licence>.txt is shipped as their LICENSE if the hub's build has none.
 abyss
 aether
 aisling
@@ -28,6 +29,7 @@ bigorna
 osr-1
 blues
 bocjuhn
+break-choppah MPL-2.0
 bunker-evolved
 bytemania
 caravel
@@ -87,6 +89,7 @@ fmini
 fmlarynx
 fomajam
 fomni
+frasil MPL-2.0
 freitakt
 frodhes
 fumi-1
@@ -117,6 +120,7 @@ juicy
 karma
 kitten-rack
 kitten-synths
+kawa-tracker GPL-3.0
 kriechstrom
 kurzhaar
 lcd-4
