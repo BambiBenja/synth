@@ -1,7 +1,7 @@
 // FM-1 player: page side. Loads a converted FM-1 firmware into worklet.js, shows its screen, and turns MIDI from a
 // controller into presses of the FM-1's own keys, buttons and encoders (or hands it to the firmware as MIDI).
-import { setupMidi } from '../shared/midi.js?v=c81a41a';
-import { renderMarkdown } from './help.js?v=c81a41a';
+import { setupMidi } from '../shared/midi.js?v=f814f9f';
+import { renderMarkdown } from './help.js?v=f814f9f';
 
 const $ = (id) => document.getElementById(id);
 const EV = { PAD: 1, KEY: 2, BUTTON: 3, ENCODER: 4, MIDI: 5 };
@@ -121,7 +121,7 @@ async function start() {
   const u = new URL(location.href); u.searchParams.set('fw', id); history.replaceState(null, '', u);
   if (!ctx) {
     ctx = new AudioContext({ latencyHint: 'interactive' });
-    await ctx.audioWorklet.addModule('worklet.js?v=c81a41a');
+    await ctx.audioWorklet.addModule('worklet.js?v=f814f9f');
     gain = ctx.createGain();
     gain.gain.value = +$('vol').value;
     gain.connect(ctx.destination);
@@ -138,6 +138,7 @@ async function start() {
   n.connect(gain);
   node = n;
   $('start').textContent = 'Restart';
+  wake();
   $('credit').innerHTML = '';
   $('credit').append(`${fw.name} ${fw.version} by ${fw.author} · ${fw.licence} · `,
     link(fw.source, 'source'), ' · ', link(`${FW}${id}/LICENSE`, 'licence'), ' · ', link(`${FW}${id}/SOURCE.tar.gz`, 'complete source of this build'));
@@ -295,8 +296,11 @@ function targetFor(k, ch, n) {
 }
 function onMidi(data, port) {
   const st = data[0] & 0xf0, ch = data[0] & 0x0f, n = data[1] || 0, v = data[2] || 0;
+  if (data[0] === 0xf0) { tetherSysex(data, port); return; }
   if (data[0] >= 0xf0) return;
   const isNote = st === 0x90 || st === 0x80, down = st === 0x90 && v > 0;
+  const tether = ctrl === 'tether' && tetherIn && port && port.id === tetherIn.id;
+  if (tether) { $('monitor').textContent = `Last MIDI message (Tether): ${Array.from(data, (b) => b.toString(16).padStart(2, '0')).join(' ')}`; tetherMidi(data, st, ch, n, v, isNote, down); return; }
   const link = ctrl === 'link' || (ctrl === 'auto' && isLinkPort(port));
   if (link && port) seeLink(port);
   $('monitor').textContent = `Last MIDI message${link ? ' (VIBE FM Link)' : ''}: ${isNote ? (down ? 'Note on' : 'Note off') : st === 0xb0 ? 'CC' : 'status 0x' + st.toString(16)} ${n}${st === 0xb0 || isNote ? ` value ${v}` : ''} · channel ${ch + 1}`;
@@ -337,10 +341,17 @@ function onMidi(data, port) {
     else fm1Key(n + S.transpose - FM1_LOW, vel, 'k' + n);
   }
 }
+let midiAccess = null, midiSysex = false;
 async function startMidi() {
-  const access = await setupMidi({ select: $('midiin'), status: $('midistatus'), onMessage: onMidi });
-  if (!access) return;
-  const look = () => { for (const i of access.inputs.values()) if (isLinkPort(i) && i.state !== 'disconnected') seeLink(i); };
+  const sysex = ctrl === 'tether';
+  const access = await setupMidi({ select: $('midiin'), status: $('midistatus'), onMessage: onMidi, sysex });
+  if (!access) { if (sysex) { tetherNote = 'Tether needs MIDI with SysEx; the browser did not allow it.'; drawCtrl(); } return; }
+  midiAccess = access; midiSysex = sysex;
+  const look = () => {
+    for (const i of access.inputs.values()) if (isLinkPort(i) && i.state !== 'disconnected') seeLink(i);
+    if (tetherIn && tetherIn.state === 'disconnected') tetherLost();
+    if (ctrl === 'tether' && !tetherIn) tetherHello();
+  };
   access.addEventListener('statechange', look); look();
 }
 
@@ -351,10 +362,12 @@ async function startMidi() {
 // 57). GLO is not sent while held: GLO + EDIT ENV LFO ARP FX SEQ come as CC 60-65, GLO tapped alone as CC 47 127 + 0.
 const LINK_URL = 'https://github.com/zvenson/vibe-link';
 const CKEY = 'fm1.controller';
-let ctrl = ['auto', 'mine', 'link'].includes(localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : 'auto';
+// ?controller=auto|mine|link|tether chooses it (and keeps it), e.g. from a QR code; your mapping stays as it is
+{ const c = new URLSearchParams(location.search).get('controller'); if (['auto', 'mine', 'link', 'tether'].includes(c)) localStorage.setItem(CKEY, c); }
+let ctrl = ['auto', 'mine', 'link', 'tether'].includes(localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : 'auto';
 const isLinkPort = (p) => !!p && /vibe\s*fm\s*link/i.test(p.name || '');
 let linkSeen = '';
-function seeLink(port) { if (linkSeen !== port.name) { linkSeen = port.name; drawCtrl(); } }
+function seeLink(port) { if (linkSeen !== port.name) { linkSeen = port.name; drawCtrl(); unitFound(); } }
 const LINK_ENC = { 20: 'KNOB 1', 21: 'KNOB 2', 22: 'KNOB 3', 23: 'KNOB 4', 24: 'SELECT', 25: 'ALGORITHM', 26: 'PRESETS' };
 const LINK_BTN = { 42: 'FX', 43: 'SEL', 44: 'ENV', 45: 'LFO', 46: 'EDIT', 48: 'HOME', 49: 'SAVE', 50: 'ARP', 51: 'SEQ',
   52: 'PLAY', 53: 'REC', 54: 'PLAY', 56: 'OCT −', 57: 'OCT +' };
@@ -377,18 +390,75 @@ function linkMidi(data, st, ch, n, v, isNote, down) {
     }
     if (n === 47) { later(() => pressButton('GLO', v > 0), v > 0 ? 0 : 40); return; }
   }
+  unitKeys(data, st, n, v, isNote, down, 'L');
+}
+// the keys of a real FM-1 (VIBE FM Link, Tether): at their own pitch (key 0 = F3 = note 53), without the transpose and
+// key mapping of your other controller
+function unitKeys(data, st, n, v, isNote, down, tag) {
   if (!isNote && st !== 0xa0 && st !== 0xd0 && st !== 0xe0) return;
-  // the keys: at their own pitch, without the transpose and key mapping of your other controller
   const mode = midiMode();
   if (mode === 'raw') { send(EV.MIDI, 0, 0, 0, data[0] | n << 8 | v << 16); return; }
   if (mode === 'keys') { send(EV.MIDI, 0, 0, 0, (st | (outCh() - 1)) | n << 8 | v << 16); return; }
-  if (isNote) fm1Key(n - FM1_LOW, down ? Math.max(0.05, v / 127) : 0, 'L' + n);
+  if (isNote) fm1Key(n - FM1_LOW, down ? Math.max(0.05, v / 127) : 0, tag + n);
+}
+
+// ---------------------------------------------------------------- Tether (utopick's FM-1 firmware, made for FM1.Pocket;
+// protocol: github.com/utopick/fm1-pocket, pocket/firmware/PROTOCOL.md). The page sends HELLO to every output and takes
+// the input that answers as the unit (the port name plays no part). While the page sends it something (a PING a second)
+// the unit is a plain panel: keys = notes 53 + key on channel 1 whatever OCT does; the 14 buttons, OCT included, each
+// press and release as notes 0..13 on channel 16 (so every combination comes through); encoders relative CC 20..26 on
+// channel 16 (64 + detents); MASTER CC 27, absolute. Three seconds without a message: it is a plain MIDI controller.
+const TETHER_URL = 'https://github.com/utopick/fm1-pocket';
+const TETHER_BTN = ['OCT −', 'OCT +', 'FX', 'SEL', 'ENV', 'LFO', 'EDIT', 'GLO', 'HOME', 'SAVE', 'ARP', 'SEQ', 'PLAY', 'REC'];
+const TETHER_ENC = ['SELECT', 'ALGORITHM', 'KNOB 1', 'KNOB 2', 'KNOB 3', 'KNOB 4', 'PRESETS'];
+const tetherMsg = (cmd, data = []) => [0xf0, 0x7d, 0x46, 0x50, 0x54, 0x01, cmd, ...data, (1 + cmd + data.reduce((a, b) => a + b, 0)) & 0x7f, 0xf7];
+let tetherIn = null, tetherOuts = [], tetherNote = '', tetherTimer = null;
+function tetherSend(m, outs) { for (const o of outs) try { o.send(m); } catch (e) { /* no SysEx allowed, or gone */ } }
+function tetherHello() {
+  if (!midiAccess || !midiSysex) return;
+  tetherSend(tetherMsg(0x01), [...midiAccess.outputs.values()]);
+}
+function tetherSysex(d, port) {
+  if (ctrl !== 'tether' || !port || d.length < 9 || d[1] !== 0x7d || d[2] !== 0x46 || d[3] !== 0x50 || d[4] !== 0x54) return;
+  if (d[6] !== 0x41) return;   // only HELLO matters here (ACK / NEED KEY are for screen frames, which are not sent)
+  const a = Array.from(d.slice(7, -2)), name = String.fromCharCode(...a.slice(a[0] >= 2 ? 6 : 5)).trim();
+  tetherIn = port;
+  // its output: the one by the same name (else every output, which ignores a SysEx that is not its own)
+  const outs = [...midiAccess.outputs.values()];
+  tetherOuts = outs.filter((o) => o.name === port.name);
+  if (!tetherOuts.length) tetherOuts = outs;
+  tetherSend(tetherMsg(0x04), tetherOuts);
+  clearInterval(tetherTimer);
+  tetherTimer = setInterval(() => tetherSend(tetherMsg(0x04), tetherOuts), 1000);
+  tetherNote = `Linked: ${name || 'Tether'} on ${port.name}.`;
+  drawCtrl(); unitFound();
+}
+function tetherLost() {
+  clearInterval(tetherTimer); tetherTimer = null; tetherIn = null; tetherOuts = [];
+  tetherNote = ctrl === 'tether' ? 'The FM-1 went away; plug it in again and it links by itself.' : '';
+  drawCtrl();
+}
+function tetherMidi(data, st, ch, n, v, isNote, down) {
+  if (ch === 15 && isNote) { if (TETHER_BTN[n]) { const b = TETHER_BTN[n]; later(() => pressButton(b, down), 0); } return; }
+  if (ch === 15 && st === 0xb0) {
+    if (n >= 20 && n <= 26) { const e = TETHER_ENC[n - 20]; later(() => turn(e, v - 64), 0); }
+    else if (n === 27) { $('vol').value = v / 127; $('vol').oninput(); }
+    return;
+  }
+  if (ch === 0 && st === 0xb0 && n === 7) { $('vol').value = v / 127; $('vol').oninput(); return; }   // (standalone)
+  if (ch === 0) unitKeys(data, st, n, v, isNote, down, 'T');
 }
 function drawCtrl() {
   $('ctrl').value = ctrl;
   $('mine').hidden = ctrl === 'link';
   const info = $('linkinfo');
   info.hidden = ctrl === 'mine';
+  if (ctrl === 'tether') {
+    const esc = (t) => t.replace(/[<&>]/g, '');
+    info.innerHTML = `An FM-1 running the <a href="${TETHER_URL}" target="_blank" rel="noopener">Tether</a> firmware (by utopick, made for FM1.Pocket; install it from <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">the FM-1 Firmware Hub</a>) is found by asking every MIDI port (the browser asks you to allow SysEx for that), then kept linked with a message a second. Every key, knob and button of it is the FM-1's own, OCT and every GLO / SAVE combination included; other inputs keep your mapping.`
+      + (tetherNote ? ` <b class="${tetherIn ? 'ok' : 'err'}">${esc(tetherNote)}</b>` : midiAccess ? ' <b>Looking for it …</b>' : ' Switch on to look for it.');
+    return;
+  }
   const fw = `<a href="${LINK_URL}" target="_blank" rel="noopener">VIBE FM Link</a>`;
   info.innerHTML = (ctrl === 'link'
     ? `Every input is read as an FM-1 running the ${fw} firmware (by zvenson; install it from <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">the FM-1 Firmware Hub</a>). Your own mapping is kept as it is for when you switch back.`
@@ -396,7 +466,36 @@ function drawCtrl() {
     + (linkSeen ? ` <b class="ok">Found: ${linkSeen.replace(/[<&>]/g, '')}.</b>` : '')
     + ` <br>Its keys, knobs, MASTER and buttons are the FM-1's own; SAVE + PLAY / OCT and GLO + EDIT … SEQ arrive as those combinations. Keep its OCT at 0 when notes go to the FM-1's keys. GLO with SEL, HOME, SAVE, PLAY or REC can't come through (the firmware doesn't send GLO while it is held).`;
 }
-$('ctrl').onchange = () => { ctrl = $('ctrl').value; localStorage.setItem(CKEY, ctrl); learning = null; drawCtrl(); drawMap(); };
+$('ctrl').onchange = () => {
+  ctrl = $('ctrl').value; localStorage.setItem(CKEY, ctrl); learning = null;
+  if (ctrl !== 'tether' && tetherIn) tetherLost();   // (the unit is a plain controller again 3 s later)
+  tetherNote = '';
+  if (ctrl === 'tether' && ctx) { if (midiSysex) tetherHello(); else startMidi(); }
+  drawCtrl(); drawMap();
+};
+
+// ---------------------------------------------------------------- the screen view: with a real FM-1 as the panel (on a
+// phone above all) only the screen, big; the on-screen panel and the settings one tap away
+const VKEY = 'fm1.view';
+function setView(screenOnly, keep) {
+  document.body.classList.toggle('screenview', screenOnly);
+  $('view').textContent = screenOnly ? 'Show the panel' : 'Screen only';
+  if (keep) localStorage.setItem(VKEY, screenOnly ? 'screen' : 'full');
+  wake();
+}
+$('view').onclick = () => setView(!document.body.classList.contains('screenview'), true);
+// a real FM-1 linked on a small screen: the screen view, unless you chose a view yourself
+function unitFound() { if (!localStorage.getItem(VKEY) && matchMedia('(max-width: 760px)').matches) setView(true, false); }
+let wakeLock = null;   // the phone's display stays on while the screen view plays
+async function wake() {
+  const want = document.body.classList.contains('screenview') && node && !document.hidden;
+  if (want && !wakeLock && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen').catch(() => null);
+  if (!want && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (wakeLock) wakeLock.onrelease = () => { wakeLock = null; };
+}
+document.addEventListener('visibilitychange', wake);
+{ const v = new URLSearchParams(location.search).get('view'); if (v === 'screen' || v === 'full') localStorage.setItem(VKEY, v); }   // ?view=screen|full
+setView(localStorage.getItem(VKEY) === 'screen', false);
 
 // ---------------------------------------------------------------- on-screen device, laid out like the FM-1
 // (positions in a 1000 x 640 box, after the FM-1 drawing in Charles Vestal's MONK-1 emulator)

@@ -67,6 +67,13 @@
   label { margin-right: 0.8rem; white-space: nowrap; }
   input[type=number] { width: 4.5em; }
   #monitor { font-family: ui-monospace, monospace; font-size: 0.85rem; min-height: 1.3em; }
+  /* the screen view: only the screen, as big as fits */
+  body.screenview .side, body.screenview #helpbox, body.screenview #extra, body.screenview .fm1 > :not(canvas) { display: none; }
+  body.screenview .device { max-width: min(100%, calc(100vh - 7rem)); margin: 0 auto; padding: 0.4rem; background: none; border: 0; }
+  body.screenview .layout { justify-content: center; }
+  body.screenview .fm1 { aspect-ratio: 1; background: none; }
+  body.screenview canvas#screen { position: static; width: 100% !important; height: 100% !important; }
+  @media (max-width: 760px) { body { padding: 0.5rem; } h1 { display: none; } body.screenview #status { font-size: 0.8rem; } }
   #log { font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--dim); max-height: 6em; overflow: auto; white-space: pre-wrap; }
 </style>
 </head>
@@ -76,6 +83,7 @@
   <select id="fw" hidden></select>
   <button id="pick" title="Choose a firmware (F)">Firmware: <b id="pickname">…</b> ▾</button>
   <button id="start">Switch on</button>
+  <button id="view" title="Only the screen, big (for a real FM-1 as the panel, e.g. on a phone)">Screen only</button>
   <label>MIDI input <select id="midiin"></select></label>
   <span id="midistatus" class="dim"></span>
   <a href="../">synth.benja.at</a>
@@ -130,6 +138,7 @@
           <option value="auto">my mapping (an FM-1 with VIBE FM Link: its own layout)</option>
           <option value="mine">my mapping only</option>
           <option value="link">VIBE FM Link (FM-1 firmware), every input</option>
+          <option value="tether">Tether (FM-1 firmware) + my mapping for other inputs</option>
         </select></label></div>
       <p id="linkinfo" class="dim" style="margin:0.3rem 0" hidden></p>
       <div id="monitor" class="dim">Last MIDI message: –</div>
@@ -164,6 +173,6 @@
   <div id="plist" class="plist"></div>
 </dialog>
 
-<script type="module" src="player.js?v=c81a41a"></script>
+<script type="module" src="player.js?v=f814f9f"></script>
 </body>
 </html>

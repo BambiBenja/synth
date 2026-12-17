@@ -1,8 +1,8 @@
 // Shared WebMIDI helper for all instruments.
-// Usage: const midi = await setupMidi({ select, status, onMessage });
+// Usage: const midi = await setupMidi({ select, status, onMessage, sysex });   (sysex: ask for SysEx too)
 // `onMessage(bytes, input)` receives raw MIDI bytes (Uint8Array) from the chosen input(s), and the MIDIInput they came from.
 
-export async function setupMidi({ select, status, onMessage }) {
+export async function setupMidi({ select, status, onMessage, sysex = false }) {
   const say = (text, ok) => {
     if (!status) return;
     status.textContent = text;
@@ -14,7 +14,7 @@ export async function setupMidi({ select, status, onMessage }) {
   }
   let access;
   try {
-    access = await navigator.requestMIDIAccess();
+    access = await navigator.requestMIDIAccess({ sysex });
   } catch (err) {
     say('MIDI access refused: ' + err.message, false);
     return null;
