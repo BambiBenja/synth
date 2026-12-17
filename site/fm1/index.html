@@ -125,12 +125,20 @@
 
     <fieldset>
       <legend>Buttons and knobs</legend>
+      <div><label>Controller
+        <select id="ctrl">
+          <option value="auto">my mapping (an FM-1 with VIBE FM Link: its own layout)</option>
+          <option value="mine">my mapping only</option>
+          <option value="link">VIBE FM Link (FM-1 firmware), every input</option>
+        </select></label></div>
+      <p id="linkinfo" class="dim" style="margin:0.3rem 0" hidden></p>
+      <div id="monitor" class="dim">Last MIDI message: –</div>
+      <div id="mine">
       <div><label>Knob speed (not MASTER)
         <select id="knobspeed">
           <option value="0.0625">1/16 – a detent per 16 values</option><option value="0.125">1/8</option><option value="0.25">1/4</option>
           <option value="0.5">1/2</option><option value="1">1 – a detent per value</option><option value="2">2</option>
         </select></label></div>
-      <div id="monitor" class="dim">Last MIDI message: –</div>
       <table><thead><tr><th>FM-1 control</th><th>From</th><th></th></tr></thead><tbody id="map"></tbody></table>
       <div class="bar" style="margin-top:0.5rem">
         <button id="export">Export</button>
@@ -139,6 +147,7 @@
         <input id="importfile" type="file" accept=".json,application/json" hidden>
       </div>
       <p class="dim" style="margin:0">Learn: click it, then press a button or turn a knob on your controller. Knobs that send 0–127 turn the endless FM-1 encoders by the difference.</p>
+      </div>
     </fieldset>
     <div id="log"></div>
   </div>

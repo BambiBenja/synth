@@ -293,11 +293,14 @@ function targetFor(k, ch, n) {
   for (const [t, s] of Object.entries(S.map)) if (s && s.k === k && s.n === n && (s.ch < 0 || s.ch === ch)) return t;
   return null;
 }
-function onMidi(data) {
+function onMidi(data, port) {
   const st = data[0] & 0xf0, ch = data[0] & 0x0f, n = data[1] || 0, v = data[2] || 0;
   if (data[0] >= 0xf0) return;
   const isNote = st === 0x90 || st === 0x80, down = st === 0x90 && v > 0;
-  $('monitor').textContent = `Last MIDI message: ${isNote ? (down ? 'Note on' : 'Note off') : st === 0xb0 ? 'CC' : 'status 0x' + st.toString(16)} ${n}${st === 0xb0 || isNote ? ` value ${v}` : ''} · channel ${ch + 1}`;
+  const link = ctrl === 'link' || (ctrl === 'auto' && isLinkPort(port));
+  if (link && port) seeLink(port);
+  $('monitor').textContent = `Last MIDI message${link ? ' (VIBE FM Link)' : ''}: ${isNote ? (down ? 'Note on' : 'Note off') : st === 0xb0 ? 'CC' : 'status 0x' + st.toString(16)} ${n}${st === 0xb0 || isNote ? ` value ${v}` : ''} · channel ${ch + 1}`;
+  if (link) { linkMidi(data, st, ch, n, v, isNote, down); return; }   // never learned into, nor read with, your own mapping
   if (learning && ((isNote && down) || st === 0xb0)) {
     for (const t of Object.keys(S.map)) if (S.map[t] && S.map[t].k === (isNote ? 'note' : 'cc') && S.map[t].n === n && (S.map[t].ch < 0 || S.map[t].ch === ch)) S.map[t] = null;
     S.map[learning] = { k: isNote ? 'note' : 'cc', ch, n };
@@ -337,7 +340,63 @@ function onMidi(data) {
 async function startMidi() {
   const access = await setupMidi({ select: $('midiin'), status: $('midistatus'), onMessage: onMidi });
   if (!access) return;
+  const look = () => { for (const i of access.inputs.values()) if (isLinkPort(i) && i.state !== 'disconnected') seeLink(i); };
+  access.addEventListener('statechange', look); look();
 }
+
+// ---------------------------------------------------------------- VIBE FM Link (zvenson's FM-1 firmware that makes
+// a real FM-1 a MIDI controller): a fixed layout, kept apart from your own mapping, which it never reads or changes.
+// Channel 1: keys as notes (key 0 = F3 at OCT 0), encoders relative (two's complement), MASTER CC 7, buttons CC 40 + id
+// (127 down / 0 up). SAVE held is its SHIFT (CC 49, still SAVE here, so SAVE + PLAY / OCT arrive as SAVE held + 54 / 56 /
+// 57). GLO is not sent while held: GLO + EDIT ENV LFO ARP FX SEQ come as CC 60-65, GLO tapped alone as CC 47 127 + 0.
+const LINK_URL = 'https://github.com/zvenson/vibe-link';
+const CKEY = 'fm1.controller';
+let ctrl = ['auto', 'mine', 'link'].includes(localStorage.getItem(CKEY)) ? localStorage.getItem(CKEY) : 'auto';
+const isLinkPort = (p) => !!p && /vibe\s*fm\s*link/i.test(p.name || '');
+let linkSeen = '';
+function seeLink(port) { if (linkSeen !== port.name) { linkSeen = port.name; drawCtrl(); } }
+const LINK_ENC = { 20: 'KNOB 1', 21: 'KNOB 2', 22: 'KNOB 3', 23: 'KNOB 4', 24: 'SELECT', 25: 'ALGORITHM', 26: 'PRESETS' };
+const LINK_BTN = { 42: 'FX', 43: 'SEL', 44: 'ENV', 45: 'LFO', 46: 'EDIT', 48: 'HOME', 49: 'SAVE', 50: 'ARP', 51: 'SEQ',
+  52: 'PLAY', 53: 'REC', 54: 'PLAY', 56: 'OCT −', 57: 'OCT +' };
+const LINK_GLO = { 60: 'EDIT', 61: 'ENV', 62: 'LFO', 63: 'ARP', 64: 'FX', 65: 'SEQ' };
+// presses that the link folds into one message are pressed one after the other, a little apart, so that the firmware
+// sees GLO held before the button (and a tap as a press and a release)
+let qT = 0;
+function later(fn, gap) { const now = performance.now(), t = Math.max(now, qT + gap); qT = t; setTimeout(fn, t - now); }
+function linkMidi(data, st, ch, n, v, isNote, down) {
+  if (ch !== 0) return;
+  if (st === 0xb0) {
+    if (LINK_ENC[n]) { later(() => turn(LINK_ENC[n], v < 64 ? v : v - 128), 0); return; }
+    if (n === 7) { $('vol').value = v / 127; $('vol').oninput(); return; }
+    if (LINK_BTN[n]) { const b = LINK_BTN[n]; later(() => pressButton(b, v > 0), 0); return; }
+    if (LINK_GLO[n]) {
+      const b = LINK_GLO[n];
+      if (v > 0) { later(() => pressButton('GLO', true), 0); later(() => pressButton(b, true), 25); }
+      else { later(() => pressButton(b, false), 0); later(() => pressButton('GLO', false), 25); }
+      return;
+    }
+    if (n === 47) { later(() => pressButton('GLO', v > 0), v > 0 ? 0 : 40); return; }
+  }
+  if (!isNote && st !== 0xa0 && st !== 0xd0 && st !== 0xe0) return;
+  // the keys: at their own pitch, without the transpose and key mapping of your other controller
+  const mode = midiMode();
+  if (mode === 'raw') { send(EV.MIDI, 0, 0, 0, data[0] | n << 8 | v << 16); return; }
+  if (mode === 'keys') { send(EV.MIDI, 0, 0, 0, (st | (outCh() - 1)) | n << 8 | v << 16); return; }
+  if (isNote) fm1Key(n - FM1_LOW, down ? Math.max(0.05, v / 127) : 0, 'L' + n);
+}
+function drawCtrl() {
+  $('ctrl').value = ctrl;
+  $('mine').hidden = ctrl === 'link';
+  const info = $('linkinfo');
+  info.hidden = ctrl === 'mine';
+  const fw = `<a href="${LINK_URL}" target="_blank" rel="noopener">VIBE FM Link</a>`;
+  info.innerHTML = (ctrl === 'link'
+    ? `Every input is read as an FM-1 running the ${fw} firmware (by zvenson; install it from <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">the FM-1 Firmware Hub</a>). Your own mapping is kept as it is for when you switch back.`
+    : `An FM-1 running the ${fw} firmware (by zvenson; install it from <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">the FM-1 Firmware Hub</a>) is recognised by its port name and read with its own layout; every other input keeps your mapping.`)
+    + (linkSeen ? ` <b class="ok">Found: ${linkSeen.replace(/[<&>]/g, '')}.</b>` : '')
+    + ` <br>Its keys, knobs, MASTER and buttons are the FM-1's own; SAVE + PLAY / OCT and GLO + EDIT … SEQ arrive as those combinations. Keep its OCT at 0 when notes go to the FM-1's keys. GLO with SEL, HOME, SAVE, PLAY or REC can't come through (the firmware doesn't send GLO while it is held).`;
+}
+$('ctrl').onchange = () => { ctrl = $('ctrl').value; localStorage.setItem(CKEY, ctrl); learning = null; drawCtrl(); drawMap(); };
 
 // ---------------------------------------------------------------- on-screen device, laid out like the FM-1
 // (positions in a 1000 x 640 box, after the FM-1 drawing in Charles Vestal's MONK-1 emulator)
@@ -464,7 +523,7 @@ $('importfile').onchange = async () => {
 };
 $('reset').onclick = () => { S = structuredClone(DEFAULT); save(); drawSettings(); drawMap(); };
 
-drawButtons(); drawKeys(); drawSettings(); drawMap(); loadHelp();
+drawButtons(); drawKeys(); drawSettings(); drawMap(); drawCtrl(); loadHelp();
 window.fm1 = { onMidi, settings: () => S }; // (for testing from the console)
 if (!self.crossOriginIsolated) {
   status('Preparing the page (one reload) …');
