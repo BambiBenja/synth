@@ -25,7 +25,7 @@
   .fm1 { position: relative; width: 100%; aspect-ratio: 1000 / 640; background: #3a3d42; border-radius: 4.4% / 6.9%; user-select: none; touch-action: none; }
   .fm1 > * { position: absolute; }
   .tray { background: #26282c; border-radius: 14px; }
-  canvas#screen { background: #000; border-radius: 6px; image-rendering: pixelated; }
+  canvas#screen { background: #000; border-radius: 6px; }
   .knob { border-radius: 50%; background: #1f2124; border: 2px solid #44474c; box-shadow: 0 0 0 5px #26282c; cursor: ns-resize; }
   .knob i { position: absolute; left: 50%; top: 8%; width: 3px; height: 34%; margin-left: -1.5px; background: #ddd; border-radius: 2px; transform-origin: 50% 124%; }
   .cap { font-size: clamp(8px, 1.3vw, 11px); color: #e8e8ea; text-align: center; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
@@ -94,7 +94,7 @@
   <div class="device">
     <!-- the FM-1's panel, laid out as on the device (positions in a 1000 x 640 box) -->
     <div class="fm1" id="fm1">
-      <canvas id="screen" width="320" height="320"></canvas>
+      <canvas id="screen" width="240" height="240"></canvas>
     </div>
     <div class="extra"><span id="extra"></span><label>Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label></div>
     <p class="dim" id="credit"></p>
@@ -141,6 +141,7 @@
           <option value="tether">Tether (FM-1 firmware) + my mapping for other inputs</option>
         </select></label></div>
       <p id="linkinfo" class="dim" style="margin:0.3rem 0" hidden></p>
+      <div id="tscrwrap" hidden><label title="Tether: the FM-1's own screen shows this one. Off: it shows its own (the controls last touched), a lighter link."><input type="checkbox" id="tscreen"> Show this screen on the FM-1</label></div>
       <div id="monitor" class="dim">Last MIDI message: –</div>
       <div id="mine">
       <div><label>Knob speed (not MASTER)

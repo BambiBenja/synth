@@ -1,10 +1,11 @@
 // FM-1 player: one converted FM-1 firmware (a VIBE FM .wasm made by The Firmware Hub's converter) in the audio
 // thread. Each render quantum asks it for 128 frames; between quanta the page's events go in; when the page asks
-// (about 15 times a second, only while the tab is visible) it draws, and the picture goes out only if it changed.
+// (about 15 times a second, while the tab is visible or a real FM-1 shows the screen) it draws, and the picture goes out only if it changed.
 // The host side of the VIBE wasm interface (vibe_wasm_*, vibe_host_*) follows the VIBE FM SDK's vibe.h (Apache-2.0).
 
 const W = 480, H = 320;            // the VIBE picture
 const CX = 80, CW = 320;           // a converted FM-1 firmware draws its 240 x 240 screen into x 80..399, 320 x 320
+const SIDE = 240;                  // the FM-1's own screen: vibe_wasm_link_screen() (SDK 25) hands it as the firmware drew it
 
 class FM1 extends AudioWorkletProcessor {
   constructor(options) {
@@ -14,6 +15,7 @@ class FM1 extends AudioWorkletProcessor {
     this.ok = false;
     this.sum = -1;
     this.labelKey = '';
+    this.autoLeft = -1;
     this.port.onmessage = (e) => this.message(e.data);
     try {
       this.boot(o.module);
@@ -83,6 +85,8 @@ class FM1 extends AudioWorkletProcessor {
     const sdk = x.vibe_sdk_version();
     x.vibe_wasm_init(sampleRate);
     this.io = x.vibe_wasm_io();
+    this.link = x.vibe_wasm_link_screen ? x.vibe_wasm_link_screen() : 0;   // -> { uint32 serial (+1 a change), uint32 px (0: none) }
+    this.linkSerial = -1;
     this.ok = true;
     send({ t: 'ready', sdk, sampleRate });
   }
@@ -92,6 +96,7 @@ class FM1 extends AudioWorkletProcessor {
     try {
       if (d.t === 'ev') this.x.vibe_wasm_event(d.type, d.id, d.down ? 1 : 0, d.value || 0, d.midi || 0);
       else if (d.t === 'draw') this.draw(d.force);
+      else if (d.t === 'auto') this.autoLeft = d.on ? 0 : -1;   // draw by itself (a hidden tab's timers are slowed down)
     } catch (err) {
       this.crash(err);
     }
@@ -100,16 +105,26 @@ class FM1 extends AudioWorkletProcessor {
   draw(force) {
     const x = this.x;
     const fb = new Uint16Array(x.memory.buffer, x.vibe_wasm_draw(), W * H);
-    let sum = 0;
-    for (let y = 0; y < H; y++) {
-      const row = y * W + CX;
-      for (let i = 0; i < CW; i++) sum = (Math.imul(sum, 31) + fb[row + i]) | 0;
-    }
-    if (sum !== this.sum || force) {
-      this.sum = sum;
-      const pic = new Uint16Array(CW * H);
-      for (let y = 0; y < H; y++) pic.set(fb.subarray(y * W + CX, y * W + CX + CW), y * CW);
-      this.port.postMessage({ t: 'pic', pic }, [pic.buffer]);
+    const [serial, at] = this.link ? new Uint32Array(x.memory.buffer, this.link, 2) : [0, 0];
+    if (at) {   // the FM-1's own 240 x 240 picture; the page scales it
+      if (serial !== this.linkSerial || force) {
+        this.linkSerial = serial;
+        const pic = new Uint16Array(SIDE * SIDE);
+        pic.set(new Uint16Array(x.memory.buffer, at, SIDE * SIDE));
+        this.port.postMessage({ t: 'pic', side: SIDE, pic }, [pic.buffer]);
+      }
+    } else {    // (a firmware without it: the 320 x 320 the converter scaled up)
+      let sum = 0;
+      for (let y = 0; y < H; y++) {
+        const row = y * W + CX;
+        for (let i = 0; i < CW; i++) sum = (Math.imul(sum, 31) + fb[row + i]) | 0;
+      }
+      if (sum !== this.sum || force) {
+        this.sum = sum;
+        const pic = new Uint16Array(CW * H);
+        for (let y = 0; y < H; y++) pic.set(fb.subarray(y * W + CX, y * W + CX + CW), y * CW);
+        this.port.postMessage({ t: 'pic', side: CW, pic }, [pic.buffer]);
+      }
     }
     if (x.vibe_wasm_labels) {   // the soft keys' captions (25 x 8 bytes, in button order)
       const b = new Uint8Array(x.memory.buffer, x.vibe_wasm_labels(), 200);
@@ -137,6 +152,7 @@ class FM1 extends AudioWorkletProcessor {
       const buf = new Float32Array(this.x.memory.buffer, this.io, 768);
       out[0].set(buf.subarray(256, 256 + n));
       if (out[1]) out[1].set(buf.subarray(512, 512 + n));
+      if (this.autoLeft >= 0 && (this.autoLeft -= n) < 0) { this.autoLeft = sampleRate / 15; this.draw(false); }
     } catch (err) {
       this.crash(err);
     }

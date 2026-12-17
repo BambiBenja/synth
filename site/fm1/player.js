@@ -2,6 +2,7 @@
 // controller into presses of the FM-1's own keys, buttons and encoders (or hands it to the firmware as MIDI).
 import { setupMidi } from '../shared/midi.js?v=__BUILD__';
 import { renderMarkdown } from './help.js?v=__BUILD__';
+import { Encoder as TetherEncoder } from './tether.js?v=__BUILD__';
 
 const $ = (id) => document.getElementById(id);
 const EV = { PAD: 1, KEY: 2, BUTTON: 3, ENCODER: 4, MIDI: 5 };
@@ -146,9 +147,9 @@ async function start() {
 function link(href, text) { const a = document.createElement('a'); a.href = href; a.textContent = text; return a; }
 
 function fromWorklet(d) {
-  if (d.t === 'pic') paint(d.pic);
+  if (d.t === 'pic') paint(d.pic, d.side || 320);
   else if (d.t === 'labels') { labels = d.labels; drawButtons(); }
-  else if (d.t === 'ready') { status(`${current.name} is on. ${ctx.sampleRate} Hz, output latency about ${Math.round((ctx.baseLatency + (ctx.outputLatency || 0)) * 1000)} ms.`); post({ t: 'draw', force: true }); }
+  else if (d.t === 'ready') { autoDraw(); status(`${current.name} is on. ${ctx.sampleRate} Hz, output latency about ${Math.round((ctx.baseLatency + (ctx.outputLatency || 0)) * 1000)} ms.`); post({ t: 'draw', force: true }); }
   else if (d.t === 'store') storePut(current.id, d.name, d.data);
   else if (d.t === 'log') log(d.text);
   else if (d.t === 'crash') status(`The firmware stopped: ${d.error}`, true);
@@ -156,16 +157,37 @@ function fromWorklet(d) {
 function post(m) { if (node) node.port.postMessage(m); }
 function send(type, id, down, value = 0, midi = 0) { post({ t: 'ev', type, id, down, value, midi }); }
 
-// the screen: redrawn only while the tab is visible, and the worklet sends a picture only when it changed
-const screen = $('screen').getContext('2d'), img = screen.createImageData(320, 320), px = new Uint32Array(img.data.buffer);
-function paint(pic) {
+// the screen: the firmware's own 240 x 240 (or, from a firmware without it, the 320 x 320 the converter scaled up),
+// scaled once here: blown up by whole pixels to at least the canvas's size on the display, which the browser then
+// shrinks smoothly, so the pixels stay crisp and even at any size. The worklet sends a picture only when it changed;
+// it is asked for one while the tab is visible, and draws by itself while a real FM-1 shows the screen from a hidden tab.
+const screenEl = $('screen'), screen = screenEl.getContext('2d');
+const src = document.createElement('canvas'), srcCtx = src.getContext('2d');
+let srcImg = null, srcPx = null;
+function paint(pic, side) {
+  if (!srcImg || src.width !== side) {
+    src.width = src.height = side;
+    srcImg = srcCtx.createImageData(side, side); srcPx = new Uint32Array(srcImg.data.buffer);
+  }
   for (let i = 0; i < pic.length; i++) {
     const v = pic[i];
-    px[i] = 0xff000000 | ((v << 3) & 0xf8) << 16 | ((v >> 3) & 0xfc) << 8 | ((v >> 8) & 0xf8);
+    srcPx[i] = 0xff000000 | ((v << 3) & 0xf8) << 16 | ((v >> 3) & 0xfc) << 8 | ((v >> 8) & 0xf8);
   }
-  screen.putImageData(img, 0, 0);
+  srcCtx.putImageData(srcImg, 0, 0);
+  blit();
+  tetherFrame(side === 240 ? pic : null);
 }
+function blit() {
+  if (!srcImg) return;
+  const side = src.width, size = Math.max(1, Math.ceil((screenEl.clientWidth * devicePixelRatio) / side)) * side;
+  if (screenEl.width !== size) screenEl.width = screenEl.height = size;
+  screen.imageSmoothingEnabled = false;
+  screen.drawImage(src, 0, 0, size, size);
+}
+new ResizeObserver(blit).observe(screenEl);
 setInterval(() => { if (node && !document.hidden) post({ t: 'draw' }); }, 66);
+function autoDraw() { post({ t: 'auto', on: !!(document.hidden && tetherIn && tetherScreen) }); }
+document.addEventListener('visibilitychange', autoDraw);
 $('vol').oninput = () => { if (gain) gain.gain.value = +$('vol').value; showVolume(); };
 $('start').onclick = () => start().catch((e) => status(String(e.message || e), true));
 $('fw').onchange = () => { $('pickname').textContent = library.find((f) => f.id === fwId()).name; drawSettings(); loadHelp(); if (node) $('start').click(); };
@@ -413,6 +435,27 @@ const TETHER_BTN = ['OCT −', 'OCT +', 'FX', 'SEL', 'ENV', 'LFO', 'EDIT', 'GLO'
 const TETHER_ENC = ['SELECT', 'ALGORITHM', 'KNOB 1', 'KNOB 2', 'KNOB 3', 'KNOB 4', 'PRESETS'];
 const tetherMsg = (cmd, data = []) => [0xf0, 0x7d, 0x46, 0x50, 0x54, 0x01, cmd, ...data, (1 + cmd + data.reduce((a, b) => a + b, 0)) & 0x7f, 0xf7];
 let tetherIn = null, tetherOuts = [], tetherNote = '', tetherTimer = null;
+// the screen on the unit (PROTOCOL.md section 4): one frame in flight; the next waits for its ACK (or NEED KEY, after
+// which a keyframe goes); no answer in 500 ms: a keyframe. Frames drawn meanwhile are skipped: the next one sent is the
+// difference from the last one sent. Off: the unit shows its own screen again (a HELLO makes it wait for a keyframe).
+const TSKEY = 'fm1.tetherScreen';
+let tetherScreen = localStorage.getItem(TSKEY) !== '0';
+const tscr = { enc: new TetherEncoder(), pic: null, has: null, inflight: false, timer: 0 };
+function tetherFrame(pic) {
+  const was = tscr.has;
+  tscr.pic = pic; tscr.has = !!pic;
+  if (was !== tscr.has && ctrl === 'tether') drawCtrl();   // (a firmware without a 240 x 240 picture: said there)
+  tetherFlush();
+}
+function tetherFlush() {
+  if (!tetherIn || !tetherScreen || tscr.inflight || !tscr.pic) return;
+  const msgs = tscr.enc.encode(tscr.pic);
+  if (!msgs.length) return;
+  tscr.inflight = true;
+  for (const m of msgs) tetherSend(m, tetherOuts);
+  tscr.timer = setTimeout(() => { tscr.inflight = false; tscr.enc.needKey(); tetherFlush(); }, 500);
+}
+function tetherReset() { clearTimeout(tscr.timer); tscr.inflight = false; tscr.enc.needKey(); }
 function tetherSend(m, outs) { for (const o of outs) try { o.send(m); } catch (e) { /* no SysEx allowed, or gone */ } }
 function tetherHello() {
   if (!midiAccess || !midiSysex) return;
@@ -420,7 +463,14 @@ function tetherHello() {
 }
 function tetherSysex(d, port) {
   if (ctrl !== 'tether' || !port || d.length < 9 || d[1] !== 0x7d || d[2] !== 0x46 || d[3] !== 0x50 || d[4] !== 0x54) return;
-  if (d[6] !== 0x41) return;   // only HELLO matters here (ACK / NEED KEY are for screen frames, which are not sent)
+  if (d[6] === 0x42 || d[6] === 0x43) {   // ACK / NEED KEY: the next frame may go
+    if (!tetherIn || port.id !== tetherIn.id) return;
+    clearTimeout(tscr.timer); tscr.inflight = false;
+    if (d[6] === 0x43) tscr.enc.needKey();
+    tetherFlush();
+    return;
+  }
+  if (d[6] !== 0x41) return;
   const a = Array.from(d.slice(7, -2)), name = String.fromCharCode(...a.slice(a[0] >= 2 ? 6 : 5)).trim();
   tetherIn = port;
   // its output: the one by the same name (else every output, which ignores a SysEx that is not its own)
@@ -431,10 +481,13 @@ function tetherSysex(d, port) {
   clearInterval(tetherTimer);
   tetherTimer = setInterval(() => tetherSend(tetherMsg(0x04), tetherOuts), 1000);
   tetherNote = `Linked: ${name || 'Tether'} on ${port.name}.`;
-  drawCtrl(); unitFound();
+  tetherReset();   // (after a HELLO the unit waits for a keyframe)
+  drawCtrl(); unitFound(); autoDraw();
+  if (tscr.pic) tetherFlush(); else post({ t: 'draw', force: true });
 }
 function tetherLost() {
   clearInterval(tetherTimer); tetherTimer = null; tetherIn = null; tetherOuts = [];
+  tetherReset(); autoDraw();
   tetherNote = ctrl === 'tether' ? 'The FM-1 went away; plug it in again and it links by itself.' : '';
   drawCtrl();
 }
@@ -450,13 +503,16 @@ function tetherMidi(data, st, ch, n, v, isNote, down) {
 }
 function drawCtrl() {
   $('ctrl').value = ctrl;
+  $('tscrwrap').hidden = true;
   $('mine').hidden = ctrl === 'link';
   const info = $('linkinfo');
   info.hidden = ctrl === 'mine';
   if (ctrl === 'tether') {
     const esc = (t) => t.replace(/[<&>]/g, '');
-    info.innerHTML = `An FM-1 running the <a href="${TETHER_URL}" target="_blank" rel="noopener">Tether</a> firmware (by utopick, made for FM1.Pocket; install it from <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">the FM-1 Firmware Hub</a>) is found by asking every MIDI port (the browser asks you to allow SysEx for that), then kept linked with a message a second. Every key, knob and button of it is the FM-1's own, OCT and every GLO / SAVE combination included; other inputs keep your mapping.`
-      + (tetherNote ? ` <b class="${tetherIn ? 'ok' : 'err'}">${esc(tetherNote)}</b>` : midiAccess ? ' <b>Looking for it …</b>' : ' Switch on to look for it.');
+    info.innerHTML = `An FM-1 running the <a href="${TETHER_URL}" target="_blank" rel="noopener">Tether</a> firmware (by utopick, made for FM1.Pocket; install it from <a href="https://thefirmwarehub.com" target="_blank" rel="noopener">the FM-1 Firmware Hub</a>) is found by asking every MIDI port (the browser asks you to allow SysEx for that), then kept linked with a message a second. Every key, knob and button of it is the FM-1's own, OCT and every GLO / SAVE combination included; other inputs keep your mapping. Its screen shows this one (the firmware's own 240 × 240 picture, only what changed), unless you switch that off below.`
+      + (tetherNote ? ` <b class="${tetherIn ? 'ok' : 'err'}">${esc(tetherNote)}</b>` : midiAccess ? ' <b>Looking for it …</b>' : ' Switch on to look for it.')
+      + (tetherScreen && tscr.has === false ? ' <b class="err">This firmware has no 240 × 240 picture to show on the FM-1.</b>' : '');
+    $('tscrwrap').hidden = false; $('tscreen').checked = tetherScreen;
     return;
   }
   const fw = `<a href="${LINK_URL}" target="_blank" rel="noopener">VIBE FM Link</a>`;
@@ -466,6 +522,14 @@ function drawCtrl() {
     + (linkSeen ? ` <b class="ok">Found: ${linkSeen.replace(/[<&>]/g, '')}.</b>` : '')
     + ` <br>Its keys, knobs, MASTER and buttons are the FM-1's own; SAVE + PLAY / OCT and GLO + EDIT … SEQ arrive as those combinations. Keep its OCT at 0 when notes go to the FM-1's keys. GLO with SEL, HOME, SAVE, PLAY or REC can't come through (the firmware doesn't send GLO while it is held).`;
 }
+$('tscreen').onchange = () => {
+  tetherScreen = $('tscreen').checked; localStorage.setItem(TSKEY, tetherScreen ? '1' : '0');
+  if (tetherIn) {
+    if (tetherScreen) { tetherReset(); tetherFlush(); }
+    else { tetherReset(); tetherSend(tetherMsg(0x01), tetherOuts); }   // its own screen again, until a keyframe
+  }
+  autoDraw(); drawCtrl();
+};
 $('ctrl').onchange = () => {
   ctrl = $('ctrl').value; localStorage.setItem(CKEY, ctrl); learning = null;
   if (ctrl !== 'tether' && tetherIn) tetherLost();   // (the unit is a plain controller again 3 s later)
