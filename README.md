@@ -12,7 +12,8 @@ instruments/<name>/     one crate per instrument
   web/                  page, AudioWorklet processor and UI for that instrument
 shared/web/             JS shared by all instruments (WebMIDI, computer/on-screen keyboard)
 site/                   root index page, the WebMIDI test page and the FM-1 player (site/fm1/)
-fm1/                    list of converted FM-1 firmwares for the player and the script that fetches them
+fm1/                    list of converted FM-1 firmwares for the player, the script that fetches them, and a
+                        command-line runner that takes screenshots of them
 build.sh                builds all instruments and assembles dist/
 deploy.sh               builds from a clean main and pushes dist/ to the gh-pages branch
 ```
@@ -36,6 +37,27 @@ python3 -m http.server -d dist 8000   # then open http://localhost:8000/shepard/
 
 Create `instruments/<name>/` with a `cdylib` crate named `<name>` and a `web/` folder whose `index.html`
 loads `<name>.wasm`; `build.sh` picks it up automatically. Add a link to `site/index.html`.
+
+## FM-1 screenshots from the command line
+
+`fm1/screenshot.mjs` runs a converted FM-1 firmware in Node (22 or later, no packages, no browser), works its controls
+from a list of steps and saves its 240 x 240 screen as PNG. Time is simulated, so it runs much faster than the real
+thing and the same steps always give the same pictures.
+
+```sh
+fm1/screenshot.mjs --help      # all steps, controls and options
+fm1/screenshot.mjs sloop -o shots -p print -x 2 \
+  "shot tracks" "tap ENV" "shot env" "hold SAVE" "shot save-layer" release "tap SAVE+KEY5" "turn KNOB1 3"
+fm1/screenshot.mjs sloop -s steps.txt -o shots --sheet overview   # steps from a file, plus one picture of all shots
+```
+
+`-p print` draws greys on white paper for black-and-white printing; a `.json` palette maps single colours (the step
+`colors` lists those on the screen), and `--raw` saves the plain RGB565 pixels. `--state file.json` keeps what the
+firmware saves from one run to the next. `fm1/runner.mjs` is the same as a module, for scripts that need more.
+
+The firmwares come from a checkout of [fm1-firmwares](https://github.com/BambiBenja/fm1-firmwares) next to this
+repository, or are downloaded when first used. The converted firmwares have no USB or battery, and the FM-1's top black
+key (F#5) and MASTER volume cannot be reached.
 
 ## Instruments
 
